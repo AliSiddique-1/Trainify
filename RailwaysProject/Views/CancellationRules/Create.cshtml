@@ -1,0 +1,390 @@
+﻿@model RailwaysProject.Models.CancellationRule
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add Cancellation Rule";
+}
+
+
+<style>
+    .card {
+        border: 1px solid var(--pr-border);
+        transition: box-shadow 0.2s ease;
+    }
+    .card:hover {
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .dash-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pr-muted);
+        text-decoration: none !important;
+        padding: 8px 18px;
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        background: #fff;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    .dash-btn-back:hover {
+        color: var(--pr-blue);
+        border-color: var(--pr-blue);
+        background: var(--pr-paleblue);
+    }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+    .dash-input-wrap > i:first-child {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--pr-light);
+        font-size: 13px;
+        z-index: 2;
+        transition: color 0.2s;
+        pointer-events: none;
+    }
+    .dash-input-wrap:focus-within > i:first-child {
+        color: var(--pr-orange);
+    }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: 8px !important;
+        font-size: 13px;
+        transition: all 0.2s;
+        color-scheme: light;
+    }
+    .dash-input::placeholder {
+        color: var(--pr-light) !important;
+    }
+    .dash-input:focus {
+        border-color: var(--pr-orange) !important;
+        box-shadow: 0 0 0 3px rgba(237, 108, 2, 0.1) !important;
+        outline: none !important;
+    }
+
+    .dash-select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        cursor: pointer;
+        padding-right: 40px !important;
+    }
+    .select-arrow {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--pr-light);
+        font-size: 10px;
+        pointer-events: none;
+        z-index: 2;
+        transition: color 0.2s;
+    }
+    .dash-input-wrap:focus-within .select-arrow {
+        color: var(--pr-orange);
+    }
+
+    .dash-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--pr-muted);
+        margin-bottom: 6px;
+    }
+
+    .dash-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 0 26px;
+        height: 44px;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(237, 108, 2, 0.25);
+    }
+    .dash-btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(237, 108, 2, 0.4);
+        color: #fff;
+    }
+    .dash-btn-submit:active {
+        transform: translateY(0);
+    }
+
+    .dash-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #fff;
+        color: var(--pr-muted);
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        padding: 0 22px;
+        height: 44px;
+        text-decoration: none !important;
+        transition: all 0.2s;
+    }
+    .dash-btn-cancel:hover {
+        background: var(--pr-iceblue);
+        border-color: var(--pr-light);
+        color: var(--pr-text);
+    }
+
+    @@media (max-width: 991px) {
+        .col-lg-4 {
+            order: -1;
+        }
+        .col-lg-4 .d-flex.flex-column {
+            flex-direction: row !important;
+            flex-wrap: wrap;
+            gap: 12px !important;
+        }
+        .col-lg-4 .card {
+            flex: 1 1 calc(50% - 6px);
+            min-width: 200px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .col-lg-4 .d-flex.flex-column {
+            flex-direction: column !important;
+        }
+        .col-lg-4 .card {
+            flex: 1 1 100%;
+        }
+        .d-flex.flex-wrap.gap-2.justify-content-end {
+            flex-direction: column;
+        }
+        .dash-btn-submit,
+        .dash-btn-cancel {
+            width: 100%;
+            justify-content: center;
+        }
+        .dash-input {
+            height: 42px !important;
+            padding-left: 38px !important;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Add Cancellation <span style="color:var(--pr-orange);">Rule</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-regular fa-calendar me-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")
+            </p>
+        </div>
+        <a asp-action="Index" class="dash-btn-back">
+            <i class="fa-solid fa-arrow-left"></i> BACK TO LIST
+        </a>
+    </div>
+
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" style="border-radius:8px;font-size:13px;padding:10px 16px;border:none;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>@TempData["Err"]</span>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card" style="border-radius:12px;overflow:hidden;">
+                <div class="d-flex align-items-center gap-3 p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div style="width:42px;height:42px;background:var(--pr-lightorange);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-shield-halved" style="color:var(--pr-orange);font-size:17px;"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">Rule Configuration</h6>
+                        <p class="mb-0" style="font-size:11px;color:var(--pr-muted);">Define refund and deduction parameters</p>
+                    </div>
+                </div>
+
+                <form method="post" asp-action="Create" class="p-3 p-md-4">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="dash-label">Select Class <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-ticket"></i>
+                                <select asp-for="FareId" class="form-select dash-input dash-select" required>
+                                    <option value="" disabled selected>-- Select Class --</option>
+                                    @if (ViewBag.Fares != null)
+                                    {
+                                        foreach (var f in ViewBag.Fares)
+                                        {
+                                            <option value="@f.FareId">@f.ClasssType</option>
+                                        }
+                                    }
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="dash-label">Hours Before Journey <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-regular fa-clock"></i>
+                                <input asp-for="HoursBeforeJourney" type="number" class="form-control dash-input" placeholder="e.g. 24" required>
+                            </div>
+                            <span style="font-size:10px;color:var(--pr-light);margin-top:4px;display:block;">Hours before scheduled departure</span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="dash-label">Calculation Type <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-percent"></i>
+                                <select asp-for="FeeType" class="form-select dash-input dash-select" required id="feeTypeSelect">
+                                    <option value="Fixed">Fixed Amount (Rs.)</option>
+                                    <option value="Percentage">Percentage (%)</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="dash-label">Deduction Amount <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-coins"></i>
+                                <input asp-for="Amount" type="number" step="0.01" class="form-control dash-input" placeholder="0.00" required id="amountInput" style="font-family:monospace;">
+                            </div>
+                            <span id="amountHint" style="font-size:10px;color:var(--pr-light);margin-top:4px;display:block;">Enter flat amount in rupees</span>
+                        </div>
+                        <div class="col-12">
+                            <label class="dash-label">Live Preview</label>
+                            <div id="deductionPreview" style="background:var(--pr-iceblue);border:1.5px solid var(--pr-border);border-radius:10px;padding:14px 16px;min-height:68px;display:flex;align-items:center;gap:12px;transition:all 0.2s;">
+                                <div style="width:42px;height:42px;background:var(--pr-lightorange);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-receipt" style="color:var(--pr-orange);font-size:16px;"></i>
+                                </div>
+                                <div style="min-width:0;flex:1;">
+                                    <div id="prevType" style="font-size:11px;color:var(--pr-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Fixed Deduction</div>
+                                    <div id="prevAmount" style="font-size:16px;font-weight:700;color:var(--pr-navy);font-family:monospace;line-height:1.2;">Rs. 0.00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-3 d-flex flex-wrap gap-2 justify-content-end">
+                            <a asp-action="Index" class="dash-btn-cancel">
+                                <i class="fa-solid fa-xmark"></i> Cancel
+                            </a>
+                            <button type="submit" class="dash-btn-submit">
+                                <i class="fa-solid fa-floppy-disk"></i> SAVE RULE
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="d-flex flex-column gap-3">
+                <div class="card" style="border-radius:12px;overflow:hidden;">
+                    <div class="p-3 p-md-4">
+                        <h6 class="fw-bold mb-3" style="font-size:14px;font-family:'Playfair Display',serif;">
+                            <i class="fa-solid fa-scale-balanced me-2" style="color:var(--pr-orange);font-size:13px;"></i>Fee Type Guide
+                        </h6>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="d-flex align-items-start gap-3" style="padding:10px 0;border-bottom:1px solid var(--border-color);">
+                                <div style="width:28px;height:28px;background:var(--pr-lightorange);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <span style="font-size:10px;font-weight:700;color:var(--pr-orange);">Rs</span>
+                                </div>
+                                <div>
+                                    <span style="font-size:12px;font-weight:600;color:var(--navy);">Fixed Amount</span>
+                                    <span style="font-size:11px;color:var(--pr-muted);display:block;">Flat deduction in rupees</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-3" style="padding:10px 0;">
+                                <div style="width:28px;height:28px;background:var(--pr-paleblue);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <span style="font-size:10px;font-weight:700;color:var(--pr-blue);">%</span>
+                                </div>
+                                <div>
+                                    <span style="font-size:12px;font-weight:600;color:var(--pr-navy);">Percentage</span>
+                                    <span style="font-size:11px;color:var(--pr-muted);display:block;">Percentage of base fare</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-radius:12px;overflow:hidden;">
+                    <div class="p-3 p-md-4">
+                        <h6 class="fw-bold mb-3" style="font-size:14px;font-family:'Playfair Display',serif;">
+                            <i class="fa-solid fa-clock me-2" style="color:var(--pr-orange);font-size:13px;"></i>Time Windows
+                        </h6>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var w in new[] {
+                                new { Hrs = "0-4", Label = "Instant", Desc = "No refund", Color = "var(--pr-red)" },
+                                new { Hrs = "4-12", Label = "Short Notice", Desc = "Partial refund", Color = "var(--pr-orange)" },
+                                new { Hrs = "12-24", Label = "Standard", Desc = "Most common", Color = "var(--pr-blue)" },
+                                new { Hrs = "24-48", Label = "Long Notice", Desc = "Full refund", Color = "#2e7d32" },
+                                new { Hrs = "48+", Label = "Rare", Desc = "Special cases", Color = "#7b1fa2" }
+                            })
+                            {
+                                <div class="d-flex align-items-center gap-3" style="padding:8px 0;">
+                                    <div style="width:28px;height:28px;background:@w.Color;opacity:0.15;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></div>
+                                    <div style="flex:1;">
+                                        <span style="font-size:12px;font-weight:600;color:var(--pr-navy);">@w.Label</span>
+                                        <span style="font-size:11px;color:var(--pr-muted);">@w.Desc</span>
+                                    </div>
+                                    <span style="font-size:11px;color:var(--pr-light);font-weight:600;margin-left:auto;white-space:nowrap;">@w.Hrs hrs</span>
+                                </div>
+                        }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var feeSelect = document.getElementById('feeTypeSelect');
+    var amountInput = document.getElementById('amountInput');
+    var prevType = document.getElementById('prevType');
+    var prevAmount = document.getElementById('prevAmount');
+    var amountHint = document.getElementById('amountHint');
+
+    function updatePreview() {
+        var type = feeSelect ? feeSelect.value : 'Fixed';
+        var amt = parseFloat(amountInput.value) || 0;
+        if (type === 'Percentage') {
+            prevType.textContent = 'Percentage Deduction';
+            prevAmount.textContent = amt.toFixed(2) + '% of base fare';
+            amountHint.textContent = 'Percentage of base ticket fare';
+        } else {
+            prevType.textContent = 'Fixed Deduction';
+            prevAmount.textContent = 'Rs. ' + amt.toFixed(2);
+            amountHint.textContent = 'Enter flat amount in rupees';
+        }
+    }
+
+    if (feeSelect) feeSelect.addEventListener('change', updatePreview);
+    if (amountInput) amountInput.addEventListener('input', updatePreview);
+</script>

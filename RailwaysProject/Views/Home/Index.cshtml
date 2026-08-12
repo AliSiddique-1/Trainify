@@ -1,0 +1,28 @@
+﻿@model List<Train>
+@{
+    ViewData["Title"] = "Pakistan Railways - Home";
+}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            var trainList = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model?.Select(t => new {
+                id = t.TrainId,
+                name = t.TrainName,
+                from = t.RouteFrom ?? "Unknown",
+                to = t.RouteTo ?? "Unknown",
+                time = t.DepartureTime.ToString(),
+                price = 3500,
+                type = t.NoOfCompartments > 5 ? "Premium" : "Standard"
+            }).ToList()));
+            
+            trainsData = trainList;
+            if (renderTrains) {
+                renderTrains();
+            }
+        } catch (e) {
+            console.error('Error loading trains:', e);
+        }
+    });
+</script>
+

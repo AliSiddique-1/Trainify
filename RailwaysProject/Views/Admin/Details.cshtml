@@ -1,0 +1,535 @@
+﻿@model RailwaysProject.Models.Reservation
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "E-Ticket";
+}
+
+
+<style>
+    .ticket-wrap {
+        background: var(--pr-card);
+        max-width: 820px;
+        margin: 0 auto;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--pr-border);
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .tk-header {
+        background: var(--pr-iceblue);
+        padding: 20px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    .tk-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .tk-pnr {
+        background: var(--pr-card);
+        color: var(--pr-blue);
+        border: 1.5px solid var(--pr-blue);
+        padding: 6px 16px;
+        border-radius: 8px;
+        font-size: 20px;
+        font-weight: 800;
+        font-family: 'Roboto', monospace;
+        letter-spacing: 3px;
+    }
+
+    .tk-body {
+        padding: 24px;
+    }
+
+    .tk-train-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--pr-border);
+        gap: 16px;
+    }
+
+    .tk-train-no {
+        background: var(--pr-navy);
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: 'Roboto', monospace;
+    }
+
+    .tk-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .tk-badge-green {
+        background: var(--pr-lightgreen);
+        color: var(--pr-green);
+        border: 1px solid rgba(46,125,50,0.15);
+    }
+
+    .tk-badge-orange {
+        background: var(--pr-lightorange);
+        color: var(--pr-darkorange);
+        border: 1px solid rgba(245,124,0,0.15);
+    }
+
+    .tk-badge-red {
+        background: var(--pr-lightred);
+        color: var(--pr-red);
+        border: 1px solid rgba(198,40,40,0.15);
+    }
+
+    .tk-route {
+        display: flex;
+        align-items: center;
+        margin-bottom: 24px;
+        padding: 8px 0;
+    }
+
+    .tk-route-line {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 0;
+        border-top: 2px dashed var(--pr-border);
+    }
+
+    .tk-tbl-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .tk-tbl-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .tk-tbl-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .tk-tbl-scroll::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 2px;
+        }
+
+    .tk-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--pr-border);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+
+        .tk-table th {
+            background: var(--pr-iceblue);
+            color: var(--pr-muted);
+            padding: 10px 12px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--pr-border);
+            white-space: nowrap;
+        }
+
+        .tk-table td {
+            background: var(--pr-card);
+            padding: 12px;
+            border-bottom: 1px solid var(--pr-border);
+            vertical-align: middle;
+        }
+
+        .tk-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tk-table tbody tr:hover td {
+            background: var(--pr-iceblue);
+        }
+
+    .tk-seat {
+        background: var(--pr-paleblue);
+        color: var(--pr-blue);
+        border: 1px solid rgba(21,101,192,0.12);
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: 'Roboto', monospace;
+    }
+
+    .tk-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid var(--pr-border);
+        gap: 16px;
+    }
+
+    .tk-bottom-bar {
+        background: var(--pr-iceblue);
+        padding: 10px 24px;
+        text-align: center;
+        border-top: 1px solid var(--pr-border);
+    }
+
+    @@media (max-width: 575px) {
+        .tk-header {
+            padding: 16px;
+            flex-direction: column;
+            gap: 12px;
+            text-align: center;
+        }
+
+        .tk-brand {
+            justify-content: center;
+        }
+
+        .tk-header > div:last-child {
+            text-align: center;
+        }
+
+        .tk-pnr {
+            font-size: 18px;
+        }
+
+        .tk-body {
+            padding: 16px;
+        }
+
+        .tk-train-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+            .tk-train-row > div:last-child {
+                text-align: left;
+            }
+
+        .tk-route {
+            flex-direction: column;
+            gap: 12px;
+            text-align: center;
+        }
+
+            .tk-route > div {
+                text-align: center !important;
+            }
+
+                .tk-route > div:last-child {
+                    order: 3;
+                }
+
+                .tk-route > div:nth-child(2) {
+                    order: 2;
+                    padding: 8px 0;
+                }
+
+        .tk-footer {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+
+            .tk-footer > div:last-child {
+                text-align: center;
+            }
+    }
+
+    @@media print {
+        .no-print {
+            display: none !important;
+        }
+
+        body * {
+            visibility: hidden;
+        }
+
+        .printable-area, .printable-area * {
+            visibility: visible;
+        }
+
+        .printable-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 0;
+            margin: 0;
+        }
+
+        .ticket-wrap {
+            background: #fff !important;
+            border: 2px solid #000 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            max-width: 100% !important;
+        }
+
+        .tk-header {
+            background: #fff !important;
+            border-bottom: 2px solid #000 !important;
+        }
+
+        .tk-body {
+            padding: 16px;
+        }
+
+        .tk-route-line {
+            border-top: 2px dashed #999 !important;
+        }
+
+        .tk-bottom-bar {
+            background: #fff !important;
+            border-top: 1px solid #000 !important;
+        }
+
+        * {
+            color: #000 !important;
+        }
+
+        .tk-badge {
+            background: #f5f5f5 !important;
+            border: 1px solid #000 !important;
+            color: #000 !important;
+        }
+
+            .tk-badge i {
+                display: none !important;
+            }
+
+        .tk-pnr {
+            background: #fff !important;
+            border: 2px solid #000 !important;
+            color: #000 !important;
+        }
+
+        .tk-train-no {
+            background: #f0f0f0 !important;
+            border: 1px solid #000 !important;
+            color: #000 !important;
+        }
+
+        .tk-seat {
+            background: #f5f5f5 !important;
+            border: 1px solid #000 !important;
+            color: #000 !important;
+        }
+
+        .tk-table, .tk-table th, .tk-table td {
+            background: #fff !important;
+            border-color: #ddd !important;
+            color: #000 !important;
+        }
+
+            .tk-table th {
+                background: #eee !important;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .tk-table tbody tr:hover td {
+                background: #fff !important;
+            }
+
+        .tk-route > div > div[style*="background:var(--pr-paleblue)"] {
+            background: #eee !important;
+            border-color: #000 !important;
+        }
+
+            .tk-route > div > div[style*="background:var(--pr-paleblue)"] i {
+                color: #000 !important;
+            }
+    }
+</style>
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4 gap-3 no-print">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                E-<span style="color:var(--pr-orange);">Ticket</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-solid fa-ticket me-1"></i> Electronic Reservation Slip
+            </p>
+        </div>
+        <button onclick="window.print()" class="btn btn-primary" style="font-size:13px;padding:8px 20px;white-space:nowrap;">
+            <i class="fa-solid fa-print me-2"></i> Print Ticket
+        </button>
+    </div>
+
+    <div class="ticket-wrap printable-area" id="printableTicket">
+        <div class="tk-header">
+            <div class="tk-brand">
+                <div style="width:40px;height:40px;background:var(--pr-orange);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fa-solid fa-train" style="color:#fff;font-size:16px;"></i>
+                </div>
+                <div>
+                    <span style="font-family:'Playfair Display',serif;font-weight:700;font-size:14px;color:var(--pr-navy);display:block;">PAKISTAN RAILWAYS</span>
+                    <span style="font-size:9px;color:var(--pr-blue);text-transform:uppercase;letter-spacing:1.5px;">E-Ticket</span>
+                </div>
+            </div>
+            <div style="text-align:right;">
+                <div class="tk-pnr">@Model.PNR</div>
+                <div style="margin-top:4px;font-size:13px;font-weight:600;color:var(--pr-navy);">
+                    Pax: @Model.TotalPassengers
+                </div>
+                <div style="margin-top:2px;font-size:11px;color:var(--pr-muted);">
+                    <i class="fa-regular fa-calendar me-1"></i> @Model.JourneyDate.ToString("dd MMM, yyyy")
+                </div>
+            </div>
+        </div>
+
+        <div class="tk-body">
+            <div class="tk-train-row">
+                <div>
+                    <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Train Details</div>
+                    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px;color:var(--pr-navy);margin-bottom:4px;">@(Model.Train?.TrainName ?? "N/A")</div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="tk-train-no">#@(Model.Train?.TrainNo)</span>
+                        <span style="color:var(--pr-light);">|</span>
+                        <span style="font-size:12px;color:var(--pr-blue);font-weight:600;">@(Model.ClasssType ?? "General")</span>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Status</div>
+                    @if (Model.Status == "Confirmed")
+                    {
+                        <span class="tk-badge tk-badge-green">
+                            <i class="fa-solid fa-circle-check" style="font-size:11px;"></i> Confirmed
+                        </span>
+                    }
+                    else if (Model.Status == "Waiting")
+                    {
+                        <span class="tk-badge tk-badge-orange">
+                            <i class="fa-solid fa-clock" style="font-size:11px;"></i> Waiting
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="tk-badge tk-badge-red">
+                            <i class="fa-solid fa-circle-xmark" style="font-size:11px;"></i> @Model.Status
+                        </span>
+                    }
+                </div>
+            </div>
+            <div class="tk-route">
+                <div style="text-align:left;flex:1;min-width:0;">
+                    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:var(--pr-navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@(Model.Train?.RouteFrom ?? "---")</div>
+                    <div style="font-size:11px;color:var(--pr-muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Departure</div>
+                </div>
+                <div style="flex-shrink:0;padding:0 16px;text-align:center;position:relative;">
+                    <div class="tk-route-line"></div>
+                    <div style="width:36px;height:36px;background:var(--pr-paleblue);border:2px solid var(--pr-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;">
+                        <i class="fa-solid fa-train" style="font-size:14px;color:var(--pr-blue);"></i>
+                    </div>
+                </div>
+                <div style="text-align:right;flex:1;min-width:0;">
+                    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:var(--pr-navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@(Model.Train?.RouteTo ?? "---")</div>
+                    <div style="font-size:11px;color:var(--pr-muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Arrival</div>
+                </div>
+            </div>
+
+            <div>
+                <h6 style="font-family:'Playfair Display',serif;font-size:13px;color:var(--pr-navy);border-left:3px solid var(--pr-orange);padding-left:12px;margin-bottom:12px;">
+                    Passenger Manifest
+                </h6>
+                <div class="tk-tbl-scroll">
+                    <table class="tk-table" style="min-width:480px;">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">#</th>
+                                <th>PASSENGER</th>
+                                <th>AGE / GENDER</th>
+                                <th>COACH / SEAT</th>
+                                <th>BERTH</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int idx = 1;
+                            }
+                            @if (Model.Passengers != null)
+                            {
+                                @foreach (var p in Model.Passengers)
+                                {
+                                    <tr>
+                                        <td style="font-weight:600;color:var(--pr-light);font-size:13px;">@idx</td>
+                                        <td style="font-weight:600;color:var(--pr-navy);font-size:13px;text-transform:uppercase;">@p.Name</td>
+                                        <td style="font-size:12px;color:var(--pr-muted);">@p.Age Yrs / @p.Gender</td>
+                                        @if (string.Equals(p.Status?.Trim(), "Waiting", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <td><span style="color:var(--pr-light);">—</span></td>
+                                            <td style="font-weight:600;color:var(--pr-orange);font-size:12px;">WL</td>
+                                        }
+                                        else
+                                        {
+                                            <td>
+                                                <span class="tk-seat">@(p.CoachNo ?? "B1")-@(p.SeatNo?.Split(' ')[0] ?? "01")</span>
+                                            </td>
+                                            <td style="font-weight:600;color:var(--pr-blue);font-size:12px;">
+                                                @{
+                                                    var berth = "S";
+                                                    if (p.SeatNo != null && p.SeatNo.Contains("("))
+                                                    {
+                                                        berth = p.SeatNo.Substring(p.SeatNo.IndexOf("("));
+                                                    }
+                                                }
+                                                @berth
+                                            </td>
+                                        }
+                                    </tr>
+                                    idx++;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tk-footer">
+                <div>
+                    <ul style="list-style:none;padding:0;margin:0;font-size:12px;color:var(--pr-muted);line-height:1.8;">
+                        <li><i class="fa-solid fa-check" style="color:var(--pr-green);margin-right:8px;font-size:11px;"></i> Computer Generated Ticket</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--pr-green);margin-right:8px;font-size:11px;"></i> Valid ID Proof Required</li>
+                        <li><i class="fa-solid fa-info-circle" style="color:var(--pr-blue);margin-right:8px;font-size:11px;"></i> Print or carry soft copy</li>
+                    </ul>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Total Fare</div>
+                    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:26px;color:var(--pr-orange);line-height:1.2;">₹@Model.TotalFare.ToString("N2")</div>
+                    <div style="font-size:11px;color:var(--pr-muted);">@Model.TotalPassengers Passenger(s)</div>
+                </div>
+            </div>
+        </div>
+        <div class="tk-bottom-bar">
+            <span style="font-size:10px;color:var(--pr-light);font-family:monospace;letter-spacing:0.5px;">REF: @Model.PNR &nbsp;|&nbsp; AUTH: RAILSYS-PK</span>
+        </div>
+    </div>
+</div>

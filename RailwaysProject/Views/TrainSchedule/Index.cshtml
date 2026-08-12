@@ -1,0 +1,477 @@
+﻿@model List<RailwaysProject.Models.TrainSchedule>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Route Management";
+    var groupedByTrain = Model.GroupBy(s => s.Train.TrainName);
+    var routeCount = groupedByTrain?.Count() ?? 0;
+    var stopCount = Model?.Count ?? 0;
+    var trainCount = Model?.Select(s => s.TrainId).Distinct().Count() ?? 0;
+}
+
+<style>
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        padding: 16px;
+        transition: box-shadow 0.2s ease;
+    }
+
+        .stat-card:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+    .stat-icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .stat-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        line-height: 1.2;
+    }
+
+    .route-card {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: box-shadow 0.2s ease;
+    }
+
+        .route-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+        }
+
+    .train-code-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: monospace;
+        letter-spacing: 0.5px;
+        border: 1px solid;
+        opacity: 0.85;
+    }
+
+    .stop-order-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--pr-iceblue);
+        color: var(--pr-muted);
+        border: 1px solid var(--pr-border);
+        font-size: 12px;
+        font-weight: 700;
+        font-family: monospace;
+    }
+
+    .stop-src {
+        background: var(--pr-paleblue);
+        color: var(--pr-blue);
+        border-color: rgba(21,101,192,0.2);
+    }
+
+    .stop-dst {
+        background: var(--pr-lightorange);
+        color: var(--pr-orange);
+        border-color: rgba(237,108,2,0.2);
+    }
+
+    .time-chip {
+        display: inline-block;
+        background: var(--pr-iceblue);
+        border: 1px solid var(--pr-border);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: monospace;
+        color: var(--pr-navy);
+    }
+
+    .dash-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+
+        .dash-btn i {
+            font-size: 12px;
+        }
+
+        .dash-btn.edit {
+            background: var(--pr-paleblue);
+            color: var(--pr-blue);
+            border: 1px solid rgba(21,101,192,0.1);
+        }
+
+            .dash-btn.edit:hover {
+                background: var(--pr-blue);
+                color: #fff;
+                border-color: var(--pr-blue);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(21,101,192,0.25);
+            }
+
+        .dash-btn.del {
+            background: var(--pr-lightred);
+            color: var(--pr-red);
+            border: 1px solid rgba(198,40,40,0.1);
+        }
+
+            .dash-btn.del:hover {
+                background: var(--pr-red);
+                color: #fff;
+                border-color: var(--pr-red);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(198,40,40,0.25);
+            }
+
+    .dash-tbl-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-tbl-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    .route-card th {
+        background: var(--pr-iceblue);
+        color: var(--pr-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    .route-card td {
+        padding: 14px;
+        border-bottom: 1px solid var(--pr-border);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .route-card tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        .route-card tbody tr:hover td {
+            background: var(--pr-iceblue);
+        }
+
+    .card {
+        border: 1px solid var(--pr-border);
+        transition: box-shadow 0.2s ease;
+    }
+
+    @@media (max-width: 767px) {
+        .stat-value {
+            font-size: 1.15rem !important;
+        }
+
+        .stat-icon-box {
+            width: 32px !important;
+            height: 32px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .stat-card {
+            padding: 12px;
+        }
+
+        .route-card td {
+            padding: 12px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .route-card td {
+            padding: 10px 12px;
+        }
+
+        .stop-order-badge {
+            width: 28px;
+            height: 28px;
+            font-size: 11px;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+
+    <!-- ═══ Header ═══ -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Route <span style="color:var(--pr-orange);">Management</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-regular fa-calendar me-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")
+            </p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary" style="font-size:13px;padding:8px 18px;white-space:nowrap;">
+            <i class="fa-solid fa-plus me-2"></i>ADD STOP
+        </a>
+    </div>
+
+    <!-- ═══ Stats Row ═══ -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-orange);">
+                <div class="stat-icon-box" style="background:var(--pr-lightorange);">
+                    <i class="fa-solid fa-route" style="color:var(--pr-orange);font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Routes</div>
+                <div class="stat-value">@routeCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-blue);">
+                <div class="stat-icon-box" style="background:var(--pr-paleblue);">
+                    <i class="fa-solid fa-map-pin" style="color:var(--pr-blue);font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Total Stops</div>
+                <div class="stat-value">@stopCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #2e7d32;">
+                <div class="stat-icon-box" style="background:#e8f5e9;">
+                    <i class="fa-solid fa-train" style="color:#2e7d32;font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Trains</div>
+                <div class="stat-value">@trainCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #f57c00;">
+                <div class="stat-icon-box" style="background:#fff8e1;">
+                    <i class="fa-solid fa-road" style="color:#f57c00;font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Network</div>
+                <div class="stat-value" style="font-size:1rem;">Trainify Railways</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Search ═══ -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="card mb-4" style="border-radius:12px;overflow:hidden;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center p-3 gap-3" style="background:var(--pr-iceblue);">
+                <div class="d-flex align-items-center gap-2" style="font-size:13px;font-weight:600;color:var(--pr-navy);white-space:nowrap;">
+                    <i class="fa-solid fa-filter" style="color:var(--pr-orange);font-size:12px;"></i>
+                    Filter Routes
+                </div>
+                <div style="background:#fff;border:1.5px solid var(--pr-border);border-radius:30px;padding:6px 14px;display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:320px;">
+                    <i class="fa-solid fa-magnifying-glass" style="color:var(--pr-light);font-size:12px;flex-shrink:0;"></i>
+                    <input type="text" id="routeInput" onkeyup="filterRoutes()" placeholder="Search train, route or station..."
+                           style="background:transparent;border:none;color:var(--pr-text);outline:none;width:100%;font-size:13px;">
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- ═══ Route Cards ═══ -->
+    @if (Model != null && Model.Any())
+    {
+        int cardIdx = 0;
+        @foreach (var trainGroup in groupedByTrain)
+        {
+            var stops = trainGroup.OrderBy(x => x.StopOrder).ToList();
+            var first = stops.First();
+            var accentClr = new[] { "var(--pr-blue)", "var(--pr-orange)", "#2e7d32", "#7b1fa2", "#f57c00" };
+            var accentBg = new[] { "var(--pr-paleblue)", "var(--pr-lightorange)", "#e8f5e9", "#f3e5f5", "#fff8e1" };
+            var ci = cardIdx % accentClr.Length;
+            cardIdx++;
+
+            <div class="route-card mb-4" data-search="@($"{first.Train.TrainNo} {first.Train.TrainName} {first.Train.RouteFrom} {first.Train.RouteTo} {string.Join(" ", stops.Select(s => s.Station.StationName))}".ToLower())">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:46px;height:46px;background:@accentBg[ci];border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fa-solid fa-train" style="color:@accentClr[ci];font-size:18px;"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:16px;">@trainGroup.Key</h6>
+                                <span class="train-code-badge" style="background:@accentBg[ci];color:@accentClr[ci];border-color:@accentClr[ci];">@first.Train.TrainNo</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span style="font-size:12px;font-weight:600;color:var(--pr-blue);">@first.Train.RouteFrom</span>
+                                <div class="d-none d-sm-flex align-items-center" style="margin:0 2px;">
+                                    <span style="width:18px;height:1px;background:var(--pr-border);display:inline-block;"></span>
+                                    <i class="fa-solid fa-circle" style="font-size:3px;color:var(--pr-orange);margin:0 1px;"></i>
+                                    <span style="width:18px;height:1px;background:var(--pr-border);display:inline-block;"></span>
+                                    <i class="fa-solid fa-circle" style="font-size:3px;color:var(--pr-orange);margin:0 1px;"></i>
+                                    <span style="width:18px;height:1px;background:var(--pr-border);display:inline-block;"></span>
+                                </div>
+                                <i class="fa-solid fa-arrow-right d-sm-none" style="font-size:9px;color:var(--pr-orange);"></i>
+                                <span style="font-size:12px;font-weight:600;color:var(--pr-orange);">@first.Train.RouteTo</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background:#fff;border:1.5px solid var(--pr-border);border-radius:30px;padding:5px 14px;display:inline-flex;align-items:center;gap:6px;">
+                        <i class="fa-solid fa-map-pin" style="color:@accentClr[ci];font-size:11px;"></i>
+                        <span style="font-size:11px;font-weight:600;color:var(--pr-navy);">@stops.Count Stops</span>
+                    </div>
+                </div>
+
+                <div class="dash-tbl-scroll">
+                    <table class="table mb-0" style="min-width:600px;">
+                        <thead>
+                            <tr>
+                                <th>STATION</th>
+                                <th class="text-center d-none d-sm-table-cell">ARRIVAL</th>
+                                <th class="text-center">DEPARTURE</th>
+                                <th class="text-center d-none d-md-table-cell">DISTANCE</th>
+                                <th class="text-end" style="padding-right:16px;">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < stops.Count; i++)
+                            {
+                                var s = stops[i];
+                                var isSource = i == 0;
+                                var isDest = i == stops.Count - 1;
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div style="width:32px;height:32px;background:@(isSource ? "var(--pr-paleblue)" : isDest ? "var(--pr-lightorange)" : "var(--pr-iceblue)");border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                                <i class="fa-solid fa-location-dot" style="color:@(isSource ? "var(--pr-blue)" : isDest ? "var(--pr-orange)" : "var(--pr-muted)");font-size:12px;"></i>
+                                            </div>
+                                            <div style="min-width:0;">
+                                                <div class="fw-semibold text-truncate" style="font-size:13px;color:var(--pr-navy);">@s.Station.StationName</div>
+                                                <div style="font-size:11px;color:var(--pr-muted);font-family:monospace;">@s.Station.StationCode</div>
+                                                @if (isSource || isDest)
+                                                {
+                                                    <span style="display:inline-block;margin-top:2px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:@(isSource ? "var(--pr-blue)" : "var(--pr-orange)");background:@(isSource ? "var(--pr-paleblue)" : "var(--pr-lightorange)");padding:1px 6px;border-radius:4px;">
+                                                        @(isSource ? "Source" : "Destination")
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="d-sm-none mt-2" style="padding-left:44px;">
+                                            <div class="d-flex flex-wrap gap-2" style="font-size:11px;">
+                                                <span style="color:var(--pr-muted);">Arr: <strong style="color:var(--pr-navy);">@s.ArrivalTime</strong></span>
+                                                <span style="color:var(--pr-light);">|</span>
+                                                <span style="color:var(--pr-muted);">Dep: <strong style="color:var(--pr-navy);">@s.DepartureTime</strong></span>
+                                                <span style="color:var(--pr-light);">|</span>
+                                                <span style="color:var(--pr-muted);">@s.Distance km</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center d-none d-sm-table-cell">
+                                        <span class="time-chip">@s.ArrivalTime</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="time-chip">@s.DepartureTime</span>
+                                    </td>
+                                    <td class="text-center d-none d-md-table-cell">
+                                        <span style="font-family:monospace;font-size:12px;color:var(--pr-text);font-weight:500;">@s.Distance <small style="color:var(--pr-light);">km</small></span>
+                                    </td>
+                                    <td class="text-end" style="padding-right:16px;">
+                                        <div class="d-inline-flex gap-1">
+                                            <a asp-action="Edit" asp-route-id="@s.Id" class="dash-btn edit" title="Edit">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@s.Id" class="dash-btn del" title="Delete"
+                                               onclick="return confirm('Remove this stop?')">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center px-3 px-md-4 py-3 gap-2" style="border-top:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <span style="font-size:11px;color:var(--pr-muted);font-weight:600;">
+                        <strong style="color:var(--pr-navy);">@stops.Count</strong> stops configured
+                    </span>
+                    <div class="d-flex align-items-center gap-3" style="font-size:11px;">
+                        <span class="d-flex align-items-center gap-1" style="color:var(--pr-muted);">
+                            <span style="width:8px;height:8px;border-radius:3px;background:var(--pr-paleblue);border:1px solid var(--pr-blue);display:inline-block;"></span> Source
+                        </span>
+                        <span class="d-flex align-items-center gap-1" style="color:var(--pr-muted);">
+                            <span style="width:8px;height:8px;border-radius:3px;background:var(--pr-lightorange);border:1px solid var(--pr-orange);display:inline-block;"></span> Destination
+                        </span>
+                        <span class="d-flex align-items-center gap-1" style="color:var(--pr-muted);">
+                            <span style="width:8px;height:8px;border-radius:3px;background:var(--pr-iceblue);border:1px solid var(--pr-border);display:inline-block;"></span> Waypoint
+                        </span>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="card" style="border-radius:12px;overflow:hidden;">
+            <div class="text-center py-5">
+                <div style="width:64px;height:64px;background:var(--pr-iceblue);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                    <i class="fa-solid fa-map-location-dot" style="font-size:28px;color:var(--pr-light);"></i>
+                </div>
+                <p class="mb-1" style="color:var(--pr-text);font-size:15px;font-weight:600;">No routes configured yet</p>
+                <p class="mb-3" style="color:var(--pr-muted);font-size:13px;">Start by adding stops to a train schedule.</p>
+                <a asp-action="Create" class="btn btn-primary" style="font-size:13px;padding:8px 20px;border-radius:8px;">
+                    <i class="fa-solid fa-plus me-2"></i>Add First Stop
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    function filterRoutes() {
+        var q = document.getElementById("routeInput").value.toLowerCase();
+        var cards = document.querySelectorAll(".route-card");
+        for (var i = 0; i < cards.length; i++) {
+            var t = cards[i].getAttribute("data-search") || "";
+            cards[i].style.display = t.indexOf(q) !== -1 ? "" : "none";
+        }
+    }
+</script>

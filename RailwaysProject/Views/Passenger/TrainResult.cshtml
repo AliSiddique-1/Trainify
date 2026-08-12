@@ -1,0 +1,678 @@
+﻿@model List<RailwaysProject.Models.Train>
+@{
+    Layout = "_PassengerLayout";
+    ViewData["Title"] = "Available Trains";
+    var date = ViewBag.Date as DateTime? ?? DateTime.Today;
+}
+
+<style>
+    .trains-layout {
+        display: flex;
+        gap: 28px;
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .trains-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .trains-sidebar {
+        width: 320px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* ── Results Header ── */
+    .results-header {
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--pr-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .header-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.75rem;
+        color: var(--pr-navy);
+        margin-bottom: 4px;
+    }
+
+    .header-date {
+        color: var(--pr-muted);
+        font-size: 0.88rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .header-date i {
+        color: var(--pr-orange);
+    }
+
+    /* ── Train Card ── */
+    .train-card {
+        background: var(--pr-card);
+        border: 1px solid var(--pr-border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .train-card:hover {
+        border-color: rgba(245, 124, 0, 0.35);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .train-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, var(--pr-orange), var(--pr-darkorange));
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .train-card:hover::before {
+        opacity: 1;
+    }
+
+    .train-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .train-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .train-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        color: var(--pr-navy);
+        font-weight: 700;
+    }
+
+    .train-id {
+        font-family: 'Roboto Mono', 'Courier New', monospace;
+        font-size: 0.78rem;
+        color: var(--pr-muted);
+        background: var(--pr-gray);
+        padding: 3px 10px;
+        border-radius: 4px;
+        width: fit-content;
+        border: 1px solid var(--pr-border);
+    }
+
+    .train-timing {
+        text-align: right;
+    }
+
+    .time-depart {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        font-family: 'Roboto Mono', 'Courier New', monospace;
+    }
+
+    .duration-badge {
+        font-size: 0.75rem;
+        color: var(--pr-muted);
+        background: var(--pr-iceblue);
+        padding: 4px 10px;
+        border-radius: 6px;
+        margin-top: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: 1px solid var(--pr-border);
+    }
+
+    .route-visual {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+        padding: 16px 18px;
+        background: var(--pr-iceblue);
+        border-radius: 10px;
+        border: 1px solid var(--pr-border);
+    }
+
+    .station-point {
+        text-align: center;
+        z-index: 2;
+    }
+
+    .station-code-sm {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        letter-spacing: 0.5px;
+    }
+
+    .station-name-sm {
+        font-size: 0.72rem;
+        color: var(--pr-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 2px;
+    }
+
+    .route-line-sm {
+        flex: 1;
+        height: 1px;
+        background: var(--pr-border);
+        margin: 0 15px;
+        position: relative;
+    }
+
+    .route-line-sm i {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--pr-iceblue);
+        color: var(--pr-orange);
+        padding: 0 8px;
+        font-size: 0.85rem;
+    }
+
+    .availability-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    .class-chip {
+        border: 1px solid var(--pr-border);
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 64px;
+        transition: all 0.2s;
+        background: var(--pr-card);
+    }
+
+    .class-chip.available {
+        border-color: rgba(46, 125, 50, 0.25);
+        background: var(--pr-lightgreen);
+    }
+
+    .class-chip.available:hover {
+        border-color: rgba(46, 125, 50, 0.5);
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(46, 125, 50, 0.12);
+    }
+
+    .class-chip.unavailable {
+        opacity: 0.45;
+        filter: grayscale(80%);
+    }
+
+    .chip-label {
+        color: var(--pr-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .chip-count {
+        font-weight: 700;
+        color: var(--pr-text);
+        font-size: 1rem;
+        margin-top: 2px;
+    }
+
+    .class-chip.available .chip-count {
+        color: var(--pr-green);
+    }
+
+    .train-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .btn-details {
+        background: var(--pr-card);
+        border: 1.5px solid var(--pr-border);
+        color: var(--pr-muted);
+        padding: 10px 20px;
+        border-radius: var(--radius);
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-details:hover {
+        border-color: var(--pr-blue);
+        color: var(--pr-blue);
+        background: var(--pr-paleblue);
+        transform: translateY(-1px);
+    }
+
+    .btn-book-now {
+        background: linear-gradient(135deg, var(--pr-orange), var(--pr-darkorange));
+        border: none;
+        color: white;
+        padding: 10px 26px;
+        border-radius: var(--radius);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.82rem;
+        letter-spacing: 0.5px;
+        transition: all 0.25s;
+        margin-left: auto;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 3px 10px rgba(245, 124, 0, 0.25);
+    }
+
+    .btn-book-now:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 124, 0, 0.35);
+        color: white;
+    }
+
+    .btn-book-now:active {
+        transform: translateY(0) scale(0.97);
+    }
+
+    .sidebar-card {
+        background: var(--pr-card);
+        border: 1px solid var(--pr-border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        transition: all 0.2s;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .sidebar-card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    .sidebar-title {
+        font-family: 'Playfair Display', serif;
+        color: var(--pr-navy);
+        font-size: 1.05rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+    }
+
+    .sidebar-title i {
+        color: var(--pr-orange);
+    }
+
+    .search-again-group {
+        margin-bottom: 15px;
+    }
+
+    .input-label-sm {
+        display: block;
+        color: var(--pr-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+    }
+
+    .input-premium-sm {
+        width: 100%;
+        background: var(--pr-card);
+        border: 1.5px solid var(--pr-border);
+        color: var(--pr-text);
+        padding: 10px 14px;
+        border-radius: var(--radius);
+        font-size: 0.88rem;
+        transition: all 0.2s;
+        font-family: 'Roboto', sans-serif;
+    }
+
+    .input-premium-sm:focus {
+        border-color: var(--pr-orange);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(245, 124, 0, 0.1);
+    }
+
+    .btn-refine {
+        width: 100%;
+        background: var(--pr-orange);
+        border: none;
+        color: white;
+        padding: 11px;
+        border-radius: var(--radius);
+        margin-top: 12px;
+        transition: all 0.25s;
+        font-weight: 600;
+        font-size: 0.88rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .btn-refine:hover {
+        background: var(--pr-darkorange);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(245, 124, 0, 0.3);
+        color: white;
+    }
+
+    .btn-refine:active {
+        transform: translateY(0) scale(0.97);
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .tip-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .tip-item i {
+        color: var(--pr-orange);
+        font-size: 0.75rem;
+        margin-top: 4px;
+        flex-shrink: 0;
+    }
+
+    .tip-item span {
+        color: var(--pr-muted);
+        font-size: 0.85rem;
+        line-height: 1.5;
+    }
+
+    .empty-state-box {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--pr-card);
+        border: 1px solid var(--pr-border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .empty-state-box i {
+        font-size: 3rem;
+        color: var(--pr-border);
+        margin-bottom: 15px;
+    }
+
+    .empty-state-box h4 {
+        color: var(--pr-navy) !important;
+    }
+
+    .back-link {
+        color: var(--pr-muted) !important;
+        font-size: 0.86rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: 0.2s;
+        font-weight: 500;
+    }
+
+    .back-link:hover {
+        color: var(--pr-blue) !important;
+        transform: translateX(-3px);
+    }
+
+    .btn-change-date {
+        background: var(--pr-card) !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-muted) !important;
+        font-size: 0.84rem;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-change-date:hover {
+        border-color: var(--pr-blue) !important;
+        color: var(--pr-blue) !important;
+        background: var(--pr-paleblue) !important;
+        transform: translateY(-1px);
+    }
+
+    @@media (max-width: 992px) {
+        .trains-layout {
+            flex-direction: column;
+        }
+
+        .trains-sidebar {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .train-top {
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .train-timing {
+            text-align: left;
+        }
+
+        .train-actions {
+            flex-direction: column;
+        }
+
+        .btn-book-now {
+            margin-left: 0;
+            justify-content: center;
+        }
+
+        .btn-details {
+            justify-content: center;
+        }
+
+        .header-title {
+            font-size: 1.4rem;
+        }
+    }
+</style>
+
+<div class="container-fluid py-5 animate-fade-in" style="padding-left: 24px; padding-right: 24px;">
+    <div class="trains-layout">
+
+        <div class="trains-main">
+            <div class="results-header animate-fade-in">
+                <div>
+                    <h2 class="header-title">Available Trains</h2>
+                    <div class="header-date">
+                        <i class="fa-regular fa-calendar"></i>
+                        @date.ToString("dddd, dd MMMM yyyy")
+                        @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+                        {
+                            <div style="color:#c62828; font-weight:600; margin-top:6px;">@ViewBag.Error</div>
+                        }
+                        @if (TempData["Error"] != null)
+                        {
+                            <div style="color:#c62828; font-weight:600; margin-top:6px;">@TempData["Error"]</div>
+                        }
+                    </div>
+                </div>
+                <a asp-controller="Passenger" asp-action="SearchTrain" class="btn btn-sm btn-change-date">
+                    <i class="fa-solid fa-arrows-rotate"></i> Change Date
+                </a>
+            </div>
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="empty-state-box animate-fade-in">
+                    <i class="fa-solid fa-train"></i>
+                    <h4>No Trains Found</h4>
+                    <p class="text-muted mt-2 mb-4" style="font-size: 0.9rem;">We couldn't find any trains for this date.</p>
+                    <a asp-controller="Passenger" asp-action="SearchTrain" class="btn btn-primary px-4">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Try Another Date
+                    </a>
+                </div>
+            }
+            else
+            {
+                int delayCounter = 0;
+                foreach (var t in Model)
+                {
+                    delayCounter++;
+                    <div class="train-card animate-fade-in" style="animation-delay: @(delayCounter * 0.08)s;">
+
+                        <div class="train-top">
+                            <div class="train-info">
+                                <div class="train-name">@t.TrainName</div>
+                                <div class="train-id">ID: #@t.TrainId</div>
+                            </div>
+                            <div class="train-timing">
+                                <div class="time-depart">@t.DepartureTime.ToString(@"hh\:mm")</div>
+                                <div class="duration-badge">
+                                    <i class="fa-regular fa-clock"></i> @t.EstimatedDurationInHours.ToString("0.##")h Duration
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="route-visual">
+                            <div class="station-point">
+                                <div class="station-code-sm">@(t.RouteFrom?.Length >= 3 ? t.RouteFrom.Substring(0, 3).ToUpper() : t.RouteFrom?.ToUpper())</div>
+                                <div class="station-name-sm">@t.RouteFrom</div>
+                            </div>
+                            <div class="route-line-sm">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                            <div class="station-point">
+                                <div class="station-code-sm">@(t.RouteTo?.Length >= 3 ? t.RouteTo.Substring(0, 3).ToUpper() : t.RouteTo?.ToUpper())</div>
+                                <div class="station-name-sm">@t.RouteTo</div>
+                            </div>
+                        </div>
+
+                        <div class="availability-row">
+                            @if (t.AC1 > 0)
+                            {
+                                <div class="class-chip available">
+                                    <span class="chip-label">AC1</span>
+                                    <span class="chip-count">@t.AC1</span>
+                                </div>
+                            }
+                            @if (t.AC2 > 0)
+                            {
+                                <div class="class-chip available">
+                                    <span class="chip-label">AC2</span>
+                                    <span class="chip-count">@t.AC2</span>
+                                </div>
+                            }
+                            @if (t.AC3 > 0)
+                            {
+                                <div class="class-chip available">
+                                    <span class="chip-label">AC3</span>
+                                    <span class="chip-count">@t.AC3</span>
+                                </div>
+                            }
+                            @if (t.Sleeper > 0)
+                            {
+                                <div class="class-chip available">
+                                    <span class="chip-label">SL</span>
+                                    <span class="chip-count">@t.Sleeper</span>
+                                </div>
+                            }
+                            @if (t.General > 0)
+                            {
+                                <div class="class-chip available">
+                                    <span class="chip-label">GEN</span>
+                                    <span class="chip-count">@t.General</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="train-actions">
+                            <a asp-controller="Passenger" asp-action="TrainSchedule" asp-route-trainId="@t.TrainId" class="btn-details">
+                                <i class="fa-solid fa-list"></i> Schedule
+                            </a>
+                            <a asp-controller="Passenger" asp-action="Book" asp-route-trainId="@t.TrainId" asp-route-date="@date.ToString("yyyy-MM-dd")" class="btn-book-now">
+                                <i class="fa-solid fa-ticket"></i> Book Now
+                            </a>
+                        </div>
+                    </div>
+                }
+            }
+
+            <div class="mt-4">
+                <a asp-controller="Passenger" asp-action="Index" class="back-link">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="trains-sidebar">
+            <div class="sidebar-card animate-fade-in" style="animation-delay: 0.2s;">
+                <h5 class="sidebar-title"><i class="fa-solid fa-magnifying-glass"></i> Modify Search</h5>
+                <form asp-controller="Passenger" asp-action="SearchTrain" method="post">
+                    <div class="search-again-group">
+                        <label class="input-label-sm">New Date</label>
+                        <input type="date" name="journeyDate" class="input-premium-sm" value="@date.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <button type="submit" class="btn-refine">
+                        <i class="fa-solid fa-check"></i> Check Availability
+                    </button>
+                </form>
+            </div>
+
+            <div class="sidebar-card animate-fade-in" style="animation-delay: 0.3s;">
+                <h5 class="sidebar-title"><i class="fa-solid fa-lightbulb"></i> Booking Tips</h5>
+                <div class="tip-item">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>AC classes include bedding and meals.</span>
+                </div>
+                <div class="tip-item">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>General tickets are valid for any train on the route.</span>
+                </div>
+                <div class="tip-item">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Booking 2 days in advance is recommended.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

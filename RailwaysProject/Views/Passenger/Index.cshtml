@@ -1,0 +1,1962 @@
+﻿@model List<RailwaysProject.Models.Reservation>
+@{
+    Layout = "_PassengerLayout";
+    ViewData["Title"] = "My Dashboard";
+
+    var nonCancelled = Model.Where(r => !string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase)).ToList();
+    var upcomingList = nonCancelled.Where(r => r.JourneyDate.Date >= DateTime.Today).OrderBy(r => r.JourneyDate).ToList();
+    var cancelledCount = Model.Count(r => string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase));
+    var completedCount = nonCancelled.Count(r => r.JourneyDate.Date < DateTime.Today && string.Equals(r.Status, "Confirmed", StringComparison.OrdinalIgnoreCase));
+
+    var historyList = Model
+        .Where(r => r.JourneyDate.Date < DateTime.Today || string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(r => r.JourneyDate)
+        .ToList();
+}
+
+@section Scripts {
+    <script>
+        function showTab(tab, btn) {
+            document.getElementById('upcoming').style.display = tab === 'upcoming' ? 'block' : 'none';
+            document.getElementById('past').style.display = tab === 'past' ? 'block' : 'none';
+            document.querySelectorAll('.tab-pill').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+        }
+    </script>
+}
+
+<style>
+    :root {
+        --pr-border: #d6deea;
+        --pr-border-soft: #e8eef6;
+        --shadow-xs: 0 1px 2px rgba(15, 35, 75, 0.04);
+        --shadow-sm: 0 2px 8px rgba(15, 35, 75, 0.06);
+        --shadow-md: 0 8px 24px rgba(15, 35, 75, 0.08);
+        --shadow-lg: 0 14px 40px rgba(15, 35, 75, 0.12);
+    }
+
+    .container-fluid {
+        max-width: 1400px;
+    }
+
+    .welcome-bar {
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+    }
+
+    .welcome-bar-inner {
+        background: radial-gradient(circle at 100% 0%, rgba(245, 124, 0, 0.18), transparent 45%), radial-gradient(circle at 0% 100%, rgba(66, 165, 245, 0.12), transparent 50%), linear-gradient(135deg, var(--pr-navy) 0%, var(--pr-darkblue) 60%, #132e6b 100%);
+        padding: 30px 32px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .welcome-bar-inner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+
+    .welcome-glow {
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 180px;
+        height: 180px;
+        background: radial-gradient(circle, rgba(245, 124, 0, 0.25), transparent 70%);
+        pointer-events: none;
+    }
+
+    .welcome-bar-inner h4.welcome-heading {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: #ffffff !important;
+        letter-spacing: -0.3px;
+    }
+
+    .text-accent {
+        color: var(--pr-orange) !important;
+    }
+
+    .welcome-bar-inner p.welcome-sub {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.78) !important;
+        letter-spacing: 0.1px;
+    }
+
+    .alloc-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        background: var(--pr-lightgreen);
+        border: 1.5px solid rgba(46, 125, 50, 0.25);
+        border-left: 4px solid var(--pr-green);
+        border-radius: var(--radius-lg);
+        padding: 16px 20px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .alloc-notice-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        background: var(--pr-green);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+    }
+
+        .alloc-notice-icon i {
+            color: #fff !important;
+            font-size: 14px;
+        }
+
+    .alloc-notice-body {
+        min-width: 0;
+    }
+
+    .alloc-notice-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--pr-green) !important;
+        margin-bottom: 3px;
+    }
+
+    .alloc-notice-text {
+        font-size: 12px;
+        color: var(--pr-text) !important;
+        line-height: 1.6;
+    }
+
+    .mini-stat {
+        background: var(--pr-card);
+        border: 1.5px solid var(--pr-border-soft);
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        box-shadow: var(--shadow-xs);
+    }
+
+        .mini-stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pr-orange), var(--pr-blue));
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .mini-stat::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            right: -30px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--pr-iceblue);
+            opacity: 0;
+            transition: opacity 0.25s;
+            z-index: 0;
+        }
+
+        .mini-stat > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .mini-stat:hover {
+            border-color: var(--pr-midblue);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+            .mini-stat:hover::before,
+            .mini-stat:hover::after {
+                opacity: 1;
+            }
+
+    .mini-stat-icon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        transition: transform 0.25s;
+    }
+
+    .mini-stat:hover .mini-stat-icon {
+        transform: scale(1.06);
+    }
+
+    .mini-stat-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: var(--pr-navy) !important;
+        line-height: 1;
+    }
+
+    .mini-stat-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--pr-muted) !important;
+        margin-top: 5px;
+    }
+
+    .dash-card {
+        border-radius: var(--radius-lg) !important;
+        overflow: hidden;
+        border: 1.5px solid var(--pr-border-soft) !important;
+        box-shadow: var(--shadow-xs) !important;
+    }
+
+    .dash-card-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 20px;
+        border-bottom: 1.5px solid var(--pr-border-soft);
+        background: linear-gradient(180deg, var(--pr-iceblue), #fff);
+    }
+
+    .dash-card-head-icon {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+    }
+
+    .dash-card-head-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 0;
+        color: var(--pr-navy) !important;
+        letter-spacing: -0.1px;
+    }
+
+    .dash-card-head-sub {
+        font-size: 11px;
+        color: var(--pr-muted) !important;
+        margin-bottom: 0;
+    }
+
+    .dash-card-body {
+        padding: 18px 20px;
+    }
+
+    .pnr-form {
+        display: flex;
+        gap: 10px;
+    }
+
+    .dash-input-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+    }
+
+        .dash-input-wrap > i:first-child {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light) !important;
+            font-size: 14px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i:first-child {
+            color: var(--pr-orange) !important;
+        }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 44px !important;
+        height: 48px;
+        border-radius: var(--radius) !important;
+        font-size: 14px;
+        transition: all 0.2s;
+        color-scheme: light;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 4px rgba(245, 108, 2, 0.12) !important;
+            outline: none !important;
+        }
+
+    .dash-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff !important;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 0 24px;
+        height: 48px;
+        white-space: nowrap;
+        transition: all 0.25s;
+        box-shadow: 0 4px 14px rgba(245, 124, 0, 0.3);
+    }
+
+        .dash-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(245, 124, 0, 0.4);
+            color: #fff !important;
+        }
+
+        .dash-btn-submit:active {
+            transform: translateY(0) scale(0.97);
+            filter: brightness(0.92);
+        }
+
+    .tab-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1.5px solid var(--pr-border);
+        color: var(--pr-muted) !important;
+        padding: 10px 20px;
+        border-radius: 30px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none !important;
+        white-space: nowrap;
+        box-shadow: var(--shadow-xs);
+    }
+
+        .tab-pill:hover {
+            border-color: var(--pr-blue);
+            color: var(--pr-blue) !important;
+            background: var(--pr-paleblue);
+            transform: translateY(-1px);
+        }
+
+        .tab-pill.active {
+            background: linear-gradient(135deg, var(--pr-orange), #e65100);
+            border-color: var(--pr-orange);
+            color: #fff !important;
+            box-shadow: 0 4px 14px rgba(245, 124, 0, 0.3);
+        }
+
+    .tab-count {
+        background: var(--pr-iceblue);
+        color: var(--pr-muted) !important;
+        padding: 2px 9px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        min-width: 22px;
+        text-align: center;
+    }
+
+    .tab-pill.active .tab-count {
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff !important;
+    }
+
+    .trip-card {
+        background: #fff;
+        border: 1.5px solid var(--pr-border-soft);
+        border-radius: var(--radius-lg);
+        margin-bottom: 14px;
+        overflow: hidden;
+        transition: all 0.25s ease;
+        box-shadow: var(--shadow-xs);
+    }
+
+        .trip-card:hover {
+            border-color: var(--pr-midblue);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .trip-card:active {
+            transform: translateY(0) scale(0.997);
+        }
+
+    .trip-card-header {
+        padding: 13px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1.5px solid var(--pr-border-soft);
+        background: linear-gradient(180deg, var(--pr-iceblue), #fff);
+    }
+
+    .pnr-code {
+        font-family: 'SF Mono', 'Monaco', monospace;
+        font-weight: 700;
+        color: var(--pr-navy) !important;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        background: var(--pr-paleblue);
+        border-radius: 8px;
+        border: 1px solid rgba(21, 101, 192, 0.15);
+        letter-spacing: 0.5px;
+    }
+
+        .pnr-code i {
+            color: var(--pr-orange) !important;
+            font-size: 12px;
+        }
+
+    .pnr-code-dim {
+        opacity: 0.6;
+        background: var(--pr-gray);
+        border-color: transparent !important;
+    }
+
+        .pnr-code-dim i {
+            color: var(--pr-light) !important;
+        }
+
+    .trip-card-body {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+    }
+
+    .trip-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .trip-train-name {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--pr-navy) !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 280px;
+    }
+
+    .trip-train-name-dim {
+        color: var(--pr-text) !important;
+        font-size: 13px;
+    }
+
+    .trip-name-cancelled {
+        text-decoration: line-through;
+        text-decoration-color: var(--pr-red);
+        opacity: 0.7;
+    }
+
+    .trip-route-cancelled {
+        text-decoration: line-through;
+        text-decoration-color: var(--pr-red);
+        opacity: 0.5;
+    }
+
+    .trip-route-text {
+        font-size: 11px;
+        color: var(--pr-light) !important;
+        margin-top: 5px;
+    }
+
+    .route-visual {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-top: 10px;
+    }
+
+    .station-dot {
+        width: 10px;
+        height: 10px;
+        background: var(--pr-blue);
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.15);
+        flex-shrink: 0;
+    }
+
+    .station-dot-end {
+        width: 10px;
+        height: 10px;
+        background: var(--pr-green);
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.15);
+        flex-shrink: 0;
+    }
+
+    .route-line {
+        flex: 1;
+        height: 2px;
+        min-width: 20px;
+        background: linear-gradient(90deg, var(--pr-border), var(--pr-border-soft));
+        position: relative;
+    }
+
+        .route-line::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: repeating-linear-gradient(90deg, var(--pr-border) 0 4px, transparent 4px 8px);
+            transform: translateY(-50%);
+            opacity: 0.6;
+        }
+
+    .route-station {
+        font-size: 12px;
+        color: var(--pr-text) !important;
+        font-weight: 500;
+        white-space: nowrap;
+        padding: 0 8px;
+    }
+
+    .route-train-icon {
+        font-size: 11px;
+        color: var(--pr-orange) !important;
+        flex-shrink: 0;
+    }
+
+    .trip-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+    }
+
+    .trip-meta {
+        text-align: right;
+    }
+
+    .trip-date {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--pr-navy) !important;
+        white-space: nowrap;
+    }
+
+    .trip-detail {
+        font-size: 11px;
+        color: var(--pr-muted) !important;
+        white-space: nowrap;
+        margin-top: 2px;
+    }
+
+    .trip-actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .dash-btn.edit, .dash-btn.del {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+        border: 1px solid transparent;
+    }
+
+    .dash-btn i {
+        font-size: 11px;
+    }
+
+    .dash-btn.edit {
+        background: var(--pr-paleblue);
+        color: var(--pr-blue) !important;
+        border-color: rgba(21, 101, 192, 0.15);
+    }
+
+        .dash-btn.edit:hover {
+            background: var(--pr-blue);
+            color: #fff !important;
+            border-color: var(--pr-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3);
+        }
+
+    .dash-btn.del {
+        background: var(--pr-lightred);
+        color: var(--pr-red) !important;
+        border-color: rgba(198, 40, 40, 0.15);
+    }
+
+        .dash-btn.del:hover {
+            background: var(--pr-red);
+            color: #fff !important;
+            border-color: var(--pr-red);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(198, 40, 40, 0.3);
+        }
+
+        .dash-btn.edit:active, .dash-btn.del:active {
+            transform: scale(0.9) !important;
+        }
+
+    .trip-card-past {
+        opacity: 0.78;
+    }
+
+        .trip-card-past:hover {
+            opacity: 0.95;
+            border-color: var(--pr-border);
+            transform: translateY(-1px) !important;
+            box-shadow: var(--shadow-sm) !important;
+        }
+
+    .trip-card-cancelled {
+        opacity: 0.65;
+        border-color: rgba(198, 40, 40, 0.2) !important;
+    }
+
+        .trip-card-cancelled .trip-card-header {
+            background: linear-gradient(180deg, var(--pr-lightred), #fff);
+            border-bottom-color: rgba(198, 40, 40, 0.15);
+        }
+
+        .trip-card-cancelled:hover {
+            opacity: 0.8;
+            border-color: rgba(198, 40, 40, 0.3) !important;
+        }
+
+    .status-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+        .status-dot .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+    .status-active {
+        color: var(--pr-green) !important;
+    }
+
+        .status-active .dot {
+            background: var(--pr-green);
+            animation: pulse-green 2s ease-in-out infinite;
+        }
+
+    .status-waiting {
+        color: #e65100 !important;
+    }
+
+        .status-waiting .dot {
+            background: #f57c00;
+            animation: pulse-orange 2s ease-in-out infinite;
+        }
+
+    .status-offline {
+        color: var(--pr-red) !important;
+    }
+
+        .status-offline .dot {
+            background: var(--pr-red);
+        }
+
+    .status-pending {
+        color: var(--pr-muted) !important;
+    }
+
+        .status-pending .dot {
+            background: var(--pr-muted);
+        }
+
+    @@keyframes pulse-green {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.5);
+        }
+
+        50% {
+            box-shadow: 0 0 0 5px rgba(46, 125, 50, 0);
+        }
+    }
+
+    @@keyframes pulse-orange {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(245, 124, 0, 0.5);
+        }
+
+        50% {
+            box-shadow: 0 0 0 5px rgba(245, 124, 0, 0);
+        }
+    }
+
+    .history-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 13px;
+        border-radius: 20px;
+        letter-spacing: 0.3px;
+    }
+
+        .history-status-badge i {
+            font-size: 10px;
+        }
+
+        .history-status-badge.status-completed {
+            background: var(--pr-lightgreen);
+            color: var(--pr-green) !important;
+        }
+
+        .history-status-badge.status-cancelled {
+            background: var(--pr-lightred);
+            color: var(--pr-red) !important;
+        }
+
+        .history-status-badge.status-waiting {
+            background: var(--pr-lightorange);
+            color: #e65100 !important;
+        }
+
+        .history-status-badge.status-pending {
+            background: var(--pr-gray);
+            color: var(--pr-muted) !important;
+        }
+
+        .history-status-badge.status-offline {
+            background: var(--pr-gray);
+            color: var(--pr-muted) !important;
+        }
+
+    .member-card {
+        position: relative;
+    }
+
+    .member-card-banner {
+        background: radial-gradient(circle at 100% 0%, rgba(245, 124, 0, 0.2), transparent 50%), radial-gradient(circle at 0% 100%, rgba(66, 165, 245, 0.1), transparent 50%), linear-gradient(135deg, var(--pr-navy), var(--pr-darkblue));
+        padding: 24px 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .member-card-glow {
+        position: absolute;
+        top: -25px;
+        right: -25px;
+        width: 110px;
+        height: 110px;
+        background: radial-gradient(circle, rgba(245, 124, 0, 0.2), transparent 70%);
+        pointer-events: none;
+    }
+
+    .member-card-glow-2 {
+        position: absolute;
+        bottom: -20px;
+        left: 30%;
+        width: 90px;
+        height: 90px;
+        background: radial-gradient(circle, rgba(66, 165, 245, 0.1), transparent 70%);
+        pointer-events: none;
+    }
+
+    .member-card-profile {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .member-text-wrap {
+        min-width: 0;
+    }
+
+    .member-avatar {
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 18px rgba(245, 124, 0, 0.45);
+    }
+
+        .member-avatar i {
+            color: #fff !important;
+            font-size: 18px;
+        }
+
+    .member-label {
+        color: rgba(255, 255, 255, 0.6) !important;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 500;
+    }
+
+    .member-name {
+        color: #fff !important;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .member-card-details {
+        border-top: 1.5px solid var(--pr-border-soft);
+    }
+
+    .member-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 20px;
+        border-bottom: 1.5px solid var(--pr-border-soft);
+        transition: background 0.2s;
+    }
+
+        .member-row:hover {
+            background: var(--pr-iceblue);
+        }
+
+    .member-row-last {
+        border-bottom: none;
+    }
+
+    .member-row-label {
+        font-size: 10px;
+        color: var(--pr-light) !important;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        font-weight: 700;
+    }
+
+    .member-row-value {
+        font-size: 13px;
+        color: var(--pr-text) !important;
+        font-weight: 600;
+    }
+
+    .member-points {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--pr-orange) !important;
+        font-family: 'Playfair Display', serif;
+    }
+
+    .quick-actions-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .quick-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: #fff;
+        border: 1.5px solid var(--pr-border-soft);
+        border-radius: 10px;
+        text-decoration: none !important;
+        transition: all 0.2s;
+    }
+
+        .quick-link:hover {
+            border-color: var(--pr-midblue);
+            background: var(--pr-paleblue);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quick-link:active {
+            transform: translateX(0) scale(0.98);
+        }
+
+    .ql-icon {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+    }
+
+    .ql-text {
+        min-width: 0;
+    }
+
+    .ql-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--pr-navy) !important;
+        line-height: 1.2;
+    }
+
+    .ql-sub {
+        font-size: 11px;
+        color: var(--pr-light) !important;
+        margin-top: 2px;
+    }
+
+    .ql-arrow {
+        margin-left: auto;
+        font-size: 10px;
+        color: var(--pr-light) !important;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+
+    .quick-link:hover .ql-arrow {
+        color: var(--pr-blue) !important;
+        transform: translateX(4px);
+    }
+
+    .guideline-card {
+        border-left: 3px solid var(--pr-orange) !important;
+    }
+
+    .guideline-inner {
+        padding: 18px 20px;
+    }
+
+    .guideline-icon {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        background: var(--pr-lightorange);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .guideline-icon i {
+            color: var(--pr-orange) !important;
+            font-size: 14px;
+        }
+
+    .guideline-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+        .guideline-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--pr-muted) !important;
+            transition: color 0.2s;
+        }
+
+            .guideline-list li:hover {
+                color: var(--pr-text) !important;
+            }
+
+            .guideline-list li:last-child {
+                margin-bottom: 0;
+            }
+
+            .guideline-list li i {
+                margin-top: 4px;
+                flex-shrink: 0;
+                font-size: 10px;
+            }
+
+        .guideline-list .fa-circle-check {
+            color: var(--pr-green) !important;
+        }
+
+        .guideline-list .fa-circle-info {
+            color: var(--pr-blue) !important;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px 24px;
+        border: 1.5px dashed var(--pr-border);
+        border-radius: var(--radius-lg);
+        margin-top: 10px;
+        background: linear-gradient(180deg, var(--pr-iceblue), #fff);
+    }
+
+    .empty-icon {
+        width: 72px;
+        height: 72px;
+        background: var(--pr-iceblue);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        border: 1.5px solid var(--pr-border-soft);
+    }
+
+        .empty-icon i {
+            font-size: 26px;
+            color: var(--pr-light) !important;
+        }
+
+    .empty-state h5 {
+        font-family: 'Playfair Display', serif;
+        color: var(--pr-muted) !important;
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: var(--pr-muted) !important;
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .dash-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff !important;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        padding: 0 24px;
+        height: 42px;
+        transition: all 0.25s;
+        box-shadow: 0 4px 14px rgba(245, 124, 0, 0.3);
+        text-decoration: none !important;
+        white-space: nowrap;
+    }
+
+        .dash-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(245, 124, 0, 0.4);
+            color: #fff !important;
+        }
+
+        .dash-btn-primary:active {
+            transform: translateY(0) scale(0.97);
+            filter: brightness(0.92);
+        }
+
+    .mixed-status-pill {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 6px;
+        margin-left: 6px;
+        vertical-align: middle;
+    }
+
+    .mixed-cnf {
+        background: #e6f4ea;
+        color: var(--pr-green);
+    }
+
+    .mixed-wait {
+        background: #fff3e0;
+        color: #e65100;
+    }
+
+    @@media (max-width: 991.98px) {
+        .trip-card-body {
+            flex-wrap: wrap;
+        }
+
+        .trip-right {
+            width: 100%;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1.5px solid var(--pr-border-soft);
+        }
+
+        .trip-meta {
+            text-align: left;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .welcome-bar-inner {
+            padding: 22px 18px;
+        }
+
+            .welcome-bar-inner h4.welcome-heading {
+                font-size: 1.25rem;
+            }
+
+        .trip-card-header {
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pnr-code {
+            order: -1;
+            flex: 1 1 100%;
+            justify-content: center;
+        }
+
+        .route-visual {
+            justify-content: flex-start;
+        }
+
+        .member-card-banner {
+            padding: 20px 18px;
+        }
+
+        .member-avatar {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+        }
+
+            .member-avatar i {
+                font-size: 16px;
+            }
+
+        .member-name {
+            font-size: 1.15rem;
+        }
+
+        .dash-card-head {
+            padding: 14px 16px;
+            gap: 10px;
+        }
+
+        .dash-card-head-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            font-size: 13px;
+        }
+
+        .dash-card-head-title {
+            font-size: 13px;
+        }
+
+        .dash-card-body {
+            padding: 16px;
+        }
+
+        .guideline-inner {
+            padding: 16px;
+        }
+
+        .guideline-icon {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+        }
+
+            .guideline-icon i {
+                font-size: 12px;
+            }
+    }
+
+    @@media (max-width: 575.98px) {
+        .welcome-bar-inner {
+            padding: 18px 14px;
+        }
+
+            .welcome-bar-inner h4.welcome-heading {
+                font-size: 1.1rem;
+            }
+
+            .welcome-bar-inner p.welcome-sub {
+                font-size: 11px;
+            }
+
+        .dash-btn-primary {
+            height: 38px;
+            padding: 0 18px;
+            font-size: 11px;
+        }
+
+        .mini-stat {
+            padding: 14px 16px;
+            gap: 12px;
+        }
+
+        .mini-stat-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            font-size: 14px;
+        }
+
+        .mini-stat-value {
+            font-size: 1.35rem;
+        }
+
+        .mini-stat-label {
+            font-size: 0.65rem;
+        }
+
+        .trip-card-body {
+            padding: 16px;
+            gap: 14px;
+        }
+
+        .trip-card-header {
+            padding: 12px 16px;
+        }
+
+        .trip-train-name {
+            font-size: 13px;
+            max-width: 200px;
+        }
+
+        .trip-date {
+            font-size: 12px;
+        }
+
+        .trip-detail {
+            font-size: 10px;
+        }
+
+        .pnr-code {
+            font-size: 0.8rem;
+            padding: 5px 12px;
+        }
+
+            .pnr-code i {
+                font-size: 10px;
+            }
+
+        .route-station {
+            font-size: 11px;
+            padding: 0 5px;
+        }
+
+        .route-line {
+            min-width: 14px;
+        }
+
+        .station-dot, .station-dot-end {
+            width: 8px;
+            height: 8px;
+        }
+
+        .pnr-form {
+            flex-direction: column;
+        }
+
+        .dash-btn-submit {
+            width: 100%;
+            justify-content: center;
+            height: 44px;
+        }
+
+        .tab-pill {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .history-status-badge {
+            font-size: 10px;
+            padding: 4px 11px;
+        }
+
+        .member-card-banner {
+            padding: 18px 16px;
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+        }
+
+            .member-avatar i {
+                font-size: 15px;
+            }
+
+        .member-name {
+            font-size: 1.05rem;
+        }
+
+        .member-row {
+            padding: 10px 16px;
+        }
+
+        .member-points {
+            font-size: 15px;
+        }
+
+        .dash-card-head {
+            padding: 12px 14px;
+            gap: 8px;
+        }
+
+        .dash-card-head-icon {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            font-size: 12px;
+        }
+
+        .dash-card-head-title {
+            font-size: 12px;
+        }
+
+        .dash-card-body {
+            padding: 14px;
+        }
+
+        .quick-link {
+            padding: 11px 12px;
+            gap: 10px;
+        }
+
+        .ql-icon {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            font-size: 12px;
+        }
+
+        .ql-title {
+            font-size: 12px;
+        }
+
+        .ql-sub {
+            font-size: 10px;
+        }
+
+        .guideline-inner {
+            padding: 14px;
+        }
+    }
+
+    @@media (max-width: 399.98px) {
+        .mini-stat {
+            padding: 12px 14px;
+            gap: 10px;
+        }
+
+        .mini-stat-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            font-size: 13px;
+            border-radius: 9px;
+        }
+
+        .mini-stat-value {
+            font-size: 1.15rem;
+        }
+
+        .mini-stat-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.5px;
+        }
+
+        .trip-card {
+            margin-bottom: 10px;
+        }
+
+        .trip-card-body {
+            padding: 14px;
+        }
+
+        .trip-card-header {
+            padding: 10px 12px;
+        }
+
+        .trip-train-name {
+            font-size: 12px;
+            max-width: 160px;
+        }
+
+        .route-station {
+            font-size: 10px;
+            padding: 0 3px;
+        }
+
+        .route-line {
+            min-width: 10px;
+        }
+
+        .station-dot, .station-dot-end {
+            width: 6px;
+            height: 6px;
+        }
+
+        .quick-link {
+            padding: 9px 10px;
+            gap: 8px;
+        }
+
+        .ql-icon {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            font-size: 11px;
+            border-radius: 7px;
+        }
+
+        .ql-title {
+            font-size: 11px;
+        }
+
+        .ql-sub {
+            display: none;
+        }
+
+        .ql-arrow {
+            display: none;
+        }
+
+        .member-card-banner {
+            padding: 16px 12px;
+        }
+
+        .member-avatar {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 10px;
+        }
+
+            .member-avatar i {
+                font-size: 14px;
+            }
+
+        .member-name {
+            font-size: 0.95rem;
+        }
+
+        .member-label {
+            font-size: 0.55rem;
+            letter-spacing: 1.5px;
+        }
+
+        .member-points {
+            font-size: 14px;
+        }
+
+        .member-row {
+            padding: 9px 12px;
+        }
+
+        .member-row-label {
+            font-size: 9px;
+        }
+
+        .member-row-value {
+            font-size: 11px;
+        }
+
+        .guideline-list {
+            font-size: 10px;
+        }
+
+            .guideline-list li {
+                gap: 6px;
+                margin-bottom: 4px;
+            }
+
+                .guideline-list li i {
+                    font-size: 9px;
+                    margin-top: 3px;
+                }
+    }
+</style>
+
+@functions {
+    public string GetHistoryStatus(RailwaysProject.Models.Reservation r)
+    {
+        if (string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+            return "Cancelled";
+        if (r.JourneyDate.Date < DateTime.Today)
+        {
+            if (string.Equals(r.Status, "Confirmed", StringComparison.OrdinalIgnoreCase))
+                return "Completed";
+            return r.Status ?? "Unknown";
+        }
+        return r.Status ?? "Unknown";
+    }
+
+    public string GetStatusCss(string status)
+    {
+        return status?.ToLower() switch
+        {
+            "completed" => "status-completed",
+            "cancelled" => "status-cancelled",
+            "waiting" => "status-waiting",
+            "confirmed" => "status-active",
+            "pending" => "status-pending",
+            _ => "status-offline"
+        };
+    }
+
+    public string GetStatusIcon(string status)
+    {
+        return status?.ToLower() switch
+        {
+            "completed" => "fa-circle-check",
+            "cancelled" => "fa-circle-xmark",
+            "waiting" => "fa-clock",
+            "confirmed" => "fa-circle-check",
+            "pending" => "fa-hourglass-half",
+            _ => "fa-circle-question"
+        };
+    }
+}
+
+<div class="container-fluid px-3 px-md-4 py-3">
+    @if (TempData["Success"] != null || TempData["AllocatedList"] != null)
+    {
+        <div class="alloc-notice mb-4">
+            <div class="alloc-notice-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="alloc-notice-body">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alloc-notice-title">@TempData["Success"]</div>
+                }
+                @if (TempData["AllocatedList"] != null)
+                {
+                    <div class="alloc-notice-text">@Html.Raw(TempData["AllocatedList"].ToString())</div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="welcome-bar mb-4">
+        <div class="welcome-bar-inner">
+            <div class="welcome-glow"></div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index:1;">
+                <div>
+                    <h4 class="mb-1 welcome-heading">
+                        Welcome back, <span class="text-accent">Passenger</span>
+                    </h4>
+                    <p class="mb-0 welcome-sub">
+                        <i class="fa-solid fa-suitcase-rolling me-1"></i> Manage your journeys and travel history
+                    </p>
+                </div>
+                <a asp-controller="Passenger" asp-action="SearchTrain" class="dash-btn-primary">
+                    <i class="fa-solid fa-plus me-2"></i> Book Ticket
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="mini-stat">
+                <div class="mini-stat-icon" style="background:var(--pr-paleblue);">
+                    <i class="fa-solid fa-receipt" style="color:var(--pr-blue);"></i>
+                </div>
+                <div>
+                    <div class="mini-stat-value">@Model.Count</div>
+                    <div class="mini-stat-label">Total Bookings</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="mini-stat">
+                <div class="mini-stat-icon" style="background:var(--pr-lightgreen);">
+                    <i class="fa-solid fa-calendar-check" style="color:var(--pr-green);"></i>
+                </div>
+                <div>
+                    <div class="mini-stat-value">@upcomingList.Count</div>
+                    <div class="mini-stat-label">Upcoming</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="mini-stat">
+                <div class="mini-stat-icon" style="background:var(--pr-lightorange);">
+                    <i class="fa-solid fa-flag-checkered" style="color:var(--pr-orange);"></i>
+                </div>
+                <div>
+                    <div class="mini-stat-value">@completedCount</div>
+                    <div class="mini-stat-label">Completed</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="mini-stat">
+                <div class="mini-stat-icon" style="background:var(--pr-lightred);">
+                    <i class="fa-solid fa-ban" style="color:var(--pr-red);"></i>
+                </div>
+                <div>
+                    <div class="mini-stat-value">@cancelledCount</div>
+                    <div class="mini-stat-label">Cancelled</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card dash-card mb-4">
+        <div class="dash-card-head">
+            <div class="dash-card-head-icon" style="background:var(--pr-lightorange);">
+                <i class="fa-solid fa-magnifying-glass" style="color:var(--pr-orange);"></i>
+            </div>
+            <div>
+                <h6 class="dash-card-head-title">Quick PNR Check</h6>
+                <p class="dash-card-head-sub">Verify booking status instantly</p>
+            </div>
+        </div>
+        <div class="dash-card-body">
+            <form asp-controller="Passenger" asp-action="PNRCheck" method="post" class="pnr-form">
+                <div class="dash-input-wrap">
+                    <i class="fa-solid fa-barcode"></i>
+                    <input type="text" name="pnr" class="form-control dash-input" placeholder="Enter 10-digit PNR..." required style="font-family:monospace;letter-spacing:1.5px;text-transform:uppercase;">
+                </div>
+                <button type="submit" class="dash-btn-submit">
+                    <i class="fa-solid fa-arrow-right"></i> <span class="d-none d-sm-inline">Check</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-4 flex-wrap">
+        <button class="tab-pill active" onclick="showTab('upcoming', this)" id="tabUpcoming">
+            <i class="fa-solid fa-calendar-check me-2"></i> Upcoming
+            <span class="tab-count">@upcomingList.Count</span>
+        </button>
+        <button class="tab-pill" onclick="showTab('past', this)" id="tabPast">
+            <i class="fa-solid fa-clock-rotate-left me-2"></i> History
+            <span class="tab-count">@historyList.Count</span>
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div id="upcoming">
+                @if (upcomingList.Any())
+                {
+                    @foreach (var item in upcomingList)
+                    {
+                        var statusClass = item.Status == "Confirmed" ? "status-active" :
+                        item.Status == "Waiting" ? "status-waiting" : "status-offline";
+
+                        int confCount = 0;
+                        int waitCount = 0;
+                        if (item.Passengers != null)
+                        {
+                            confCount = item.Passengers.Count(p => string.Equals(p.Status, "Confirmed", StringComparison.OrdinalIgnoreCase));
+                            waitCount = item.Passengers.Count(p => string.Equals(p.Status, "Waiting", StringComparison.OrdinalIgnoreCase));
+                        }
+                        bool isMixed = confCount > 0 && waitCount > 0;
+
+                        <div class="trip-card">
+                            <div class="trip-card-header">
+                                <div class="pnr-code">
+                                    <i class="fa-solid fa-ticket"></i> @item.PNR
+                                </div>
+                                <div class="status-dot @statusClass">
+                                    <div class="dot"></div>
+                                    <div class="status-text">
+                                        @item.Status
+                                        @if (isMixed)
+                                        {
+                                            <span class="mixed-status-pill mixed-cnf">@confCount CNF</span>
+                                            <span class="mixed-status-pill mixed-wait">@waitCount WAIT</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="trip-card-body">
+                                <div class="trip-info">
+                                    <div class="trip-train-name">@(item.Train?.TrainName ?? "Train")</div>
+                                    <div class="route-visual">
+                                        <div class="station-dot"></div>
+                                        <div class="route-station">@item.Train?.RouteFrom</div>
+                                        <div class="route-line"></div>
+                                        <i class="fa-solid fa-train route-train-icon"></i>
+                                        <div class="route-line"></div>
+                                        <div class="station-dot-end"></div>
+                                        <div class="route-station">@item.Train?.RouteTo</div>
+                                    </div>
+                                </div>
+                                <div class="trip-right">
+                                    <div class="trip-meta">
+                                        <div class="trip-date">@item.JourneyDate.ToString("dd MMM yyyy")</div>
+                                        <div class="trip-detail">
+                                            @item.TotalPassengers Passenger(s) &bull; @item.ClasssType
+                                            @if (isMixed)
+                                            {
+                                                <span style="color:var(--pr-orange); display:block; font-size:10px; margin-top:2px;">(@confCount Confirmed, @waitCount Waiting)</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="trip-actions">
+                                        <a asp-controller="Passenger" asp-action="Result" asp-route-pnr="@item.PNR" class="dash-btn edit" title="View Details">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        @if (string.Equals(item.Status, "Confirmed", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <form asp-action="Cancel" method="post" asp-controller="Passenger" style="display:inline;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="reservationId" value="@item.ReservationId" />
+                                                <button type="submit" class="dash-btn del" title="Cancel" onclick="return confirm('Cancel this booking?')">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fa-solid fa-suitcase-rolling"></i>
+                        </div>
+                        <h5>No Upcoming Journeys</h5>
+                        <p>Ready for your next adventure?</p>
+                        <a asp-controller="Passenger" asp-action="SearchTrain" class="dash-btn-primary">
+                            <i class="fa-solid fa-plus me-2"></i> Book New Ticket
+                        </a>
+                    </div>
+                }
+            </div>
+
+            <div id="past" style="display:none;">
+                @if (historyList.Any())
+                {
+                    @foreach (var item in historyList)
+                    {
+                        var displayStatus = GetHistoryStatus(item);
+                        var displayCss = GetStatusCss(displayStatus);
+                        var isCancelled = string.Equals(displayStatus, "Cancelled", StringComparison.OrdinalIgnoreCase);
+                        var isCompleted = string.Equals(displayStatus, "Completed", StringComparison.OrdinalIgnoreCase);
+
+                        int confCount = 0;
+                        int waitCount = 0;
+                        if (item.Passengers != null) 
+                        {
+                            confCount = item.Passengers.Count(p => string.Equals(p.Status, "Confirmed", StringComparison.OrdinalIgnoreCase));
+                            waitCount = item.Passengers.Count(p => string.Equals(p.Status, "Waiting", StringComparison.OrdinalIgnoreCase));
+                        }
+                        bool isMixed = confCount > 0 && waitCount > 0;
+
+                        <div class="trip-card trip-card-past @(isCancelled ? "trip-card-cancelled" : "")">
+                            <div class="trip-card-header">
+                                <div class="pnr-code pnr-code-dim">
+                                    <i class="fa-solid fa-ticket"></i> @item.PNR
+                                </div>
+                                <div class="history-status-badge @displayCss">
+                                    <i class="fa-solid @GetStatusIcon(displayStatus)"></i>
+                                    <span>@displayStatus</span>
+                                    @if (isMixed)
+                                    {
+                                        <span class="mixed-status-pill mixed-cnf" style="background:#fff; color:var(--pr-green);">@confCount C</span>
+                                        <span class="mixed-status-pill mixed-wait" style="background:#fff; color:#e65100;">@waitCount W</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="trip-card-body">
+                                <div class="trip-info">
+                                    <div class="trip-train-name trip-train-name-dim @(isCancelled ? "trip-name-cancelled" : "")">@(item.Train?.TrainName ?? "Train")</div>
+                                    <div class="trip-route-text @(isCancelled ? "trip-route-cancelled" : "")">
+                                        @item.Train?.RouteFrom <i class="fa-solid fa-arrow-right" style="font-size:8px;margin:0 5px;"></i> @item.Train?.RouteTo
+                                    </div>
+                                </div>
+                                <div class="trip-right">
+                                    <div class="trip-meta">
+                                        <div class="trip-date">@item.JourneyDate.ToString("dd MMM yyyy")</div>
+                                        <div class="trip-detail">
+                                            @item.TotalPassengers Pax &bull; @item.ClasssType
+                                            @if (isMixed)
+                                            {
+                                                <span style="color:var(--pr-orange); display:block; font-size:10px; margin-top:2px;">(@confCount Confirmed, @waitCount Waiting)</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="trip-actions">
+                                        <a asp-controller="Passenger" asp-action="Result" asp-route-pnr="@item.PNR" class="dash-btn edit" title="View Details" style="opacity:0.7;">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <h5>No Travel History</h5>
+                        <p>Your completed and cancelled trips will appear here.</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="d-flex flex-column gap-3">
+                <div class="card dash-card member-card">
+                    <div class="member-card-banner">
+                        <div class="member-card-glow"></div>
+                        <div class="member-card-glow-2"></div>
+                        <div class="member-card-profile">
+                            <div class="member-avatar">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div class="member-text-wrap">
+                                <div class="member-label">Member</div>
+                                <div class="member-name">Passenger</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="member-card-details">
+                        <div class="member-row">
+                            <div class="member-row-label">Total Trips</div>
+                            <div class="member-row-value member-points">@Model.Count</div>
+                        </div>
+                        <div class="member-row">
+                            <div class="member-row-label">Completed</div>
+                            <div class="member-row-value" style="color:var(--pr-green) !important;">@completedCount</div>
+                        </div>
+                        <div class="member-row member-row-last">
+                            <div class="member-row-label">Cancel Rate</div>
+                            <div class="member-row-value" style="color:@(cancelledCount > 0 ? "var(--pr-red)" : "var(--pr-green)") !important;">
+                                @(Model.Count > 0 ? Math.Round((double)cancelledCount / Model.Count * 100, 0) : 0)%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card dash-card">
+                    <div class="dash-card-head">
+                        <div class="dash-card-head-icon" style="background:var(--pr-paleblue);">
+                            <i class="fa-solid fa-bolt" style="color:var(--pr-blue);"></i>
+                        </div>
+                        <div>
+                            <h6 class="dash-card-head-title">Quick Actions</h6>
+                            <p class="dash-card-head-sub">Frequently used features</p>
+                        </div>
+                    </div>
+                    <div class="dash-card-body">
+                        <div class="quick-actions-grid">
+                            <a asp-controller="Passenger" asp-action="SearchTrain" class="quick-link">
+                                <div class="ql-icon" style="background:var(--pr-paleblue);"><i class="fa-solid fa-magnifying-glass" style="color:var(--pr-blue);"></i></div>
+                                <div class="ql-text">
+                                    <div class="ql-title">Search Trains</div>
+                                    <div class="ql-sub">Find available routes</div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right ql-arrow"></i>
+                            </a>
+                            <a asp-controller="Passenger" asp-action="Index" class="quick-link">
+                                <div class="ql-icon" style="background:var(--pr-lightgreen);"><i class="fa-solid fa-barcode" style="color:var(--pr-green);"></i></div>
+                                <div class="ql-text">
+                                    <div class="ql-title">PNR Status</div>
+                                    <div class="ql-sub">Check booking status</div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right ql-arrow"></i>
+                            </a>
+                            <a href="#" class="quick-link">
+                                <div class="ql-icon" style="background:var(--pr-lightorange);"><i class="fa-solid fa-map-location-dot" style="color:var(--pr-orange);"></i></div>
+                                <div class="ql-text">
+                                    <div class="ql-title">Live Tracking</div>
+                                    <div class="ql-sub">Track your train</div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right ql-arrow"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card dash-card guideline-card">
+                    <div class="guideline-inner">
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="guideline-icon">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <h6 class="mb-0 dash-card-head-title">Travel Guidelines</h6>
+                        </div>
+                        <ul class="guideline-list">
+                            <li>
+                                <i class="fa-solid fa-circle-check"></i>
+                                <div>Arrive 30 mins before departure</div>
+                            </li>
+                            <li>
+                                <i class="fa-solid fa-circle-check"></i>
+                                <div>Carry original CNIC with ticket</div>
+                            </li>
+                            <li>
+                                <i class="fa-solid fa-circle-check"></i>
+                                <div>Cancellation rules apply per class</div>
+                            </li>
+                            <li>
+                                <i class="fa-solid fa-circle-info"></i>
+                                <div>Max advance booking: 90 days</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

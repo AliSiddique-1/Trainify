@@ -1,0 +1,526 @@
+﻿@model RailwaysProject.Models.DashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<style>
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        padding: 16px;
+        transition: box-shadow 0.2s ease;
+    }
+
+        .stat-card:hover {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+    .stat-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .stat-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        line-height: 1.2;
+    }
+
+    .quick-action-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+        .quick-action-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+            transform: translateY(-2px);
+        }
+
+    .qa-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 15px;
+    }
+
+    .qa-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--pr-navy);
+        line-height: 1.2;
+    }
+
+    .qa-sub {
+        font-size: 11px;
+        color: var(--pr-muted);
+        margin-top: 1px;
+    }
+
+    .qa-arrow {
+        margin-left: auto;
+        font-size: 10px;
+        color: var(--pr-light);
+        transition: all 0.2s;
+    }
+
+    .quick-action-card:hover .qa-arrow {
+        color: var(--pr-orange);
+        transform: translateX(3px);
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .role-clerk {
+        background: var(--pr-paleblue);
+        color: var(--pr-blue);
+    }
+
+    .role-admin {
+        background: var(--pr-lightorange);
+        color: var(--pr-darkorange);
+    }
+
+    .status-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+        .status-dot .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+    .status-active {
+        color: var(--pr-green);
+    }
+
+        .status-active .dot {
+            background: var(--pr-green);
+        }
+
+    .status-offline {
+        color: var(--pr-red);
+    }
+
+        .status-offline .dot {
+            background: var(--pr-red);
+        }
+
+    .dash-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+
+        .dash-btn i {
+            font-size: 11px;
+        }
+
+        .dash-btn.edit {
+            background: var(--pr-paleblue);
+            color: var(--pr-blue);
+            border: 1px solid rgba(21, 101, 192, 0.1);
+        }
+
+            .dash-btn.edit:hover {
+                background: var(--pr-blue);
+                color: #fff;
+                border-color: var(--pr-blue);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(21, 101, 192, 0.25);
+            }
+
+        .dash-btn.del {
+            background: var(--pr-lightred);
+            color: var(--pr-red);
+            border: 1px solid rgba(198, 40, 40, 0.1);
+        }
+
+            .dash-btn.del:hover {
+                background: var(--pr-red);
+                color: #fff;
+                border-color: var(--pr-red);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(198, 40, 40, 0.25);
+            }
+
+    .dash-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-table-wrap::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-table-wrap::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-table-wrap::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    #userTable th {
+        background: var(--pr-iceblue);
+        color: var(--pr-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    #userTable td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    #userTable tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        #userTable tbody tr:hover td {
+            background: var(--pr-iceblue);
+        }
+
+    .card {
+        border: 1px solid var(--pr-border);
+        transition: box-shadow 0.2s ease;
+    }
+
+        .card:hover {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+
+    @@media (max-width: 1199px) {
+        .col-xl-2 {
+            flex: 0 0 calc(33.333% - 8px);
+            max-width: calc(33.333% - 8px);
+        }
+    }
+
+    @@media (max-width: 991px) {
+        .col-xl-2 {
+            flex: 0 0 calc(33.333% - 8px);
+            max-width: calc(33.333% - 8px);
+        }
+
+        .col-xl-3 {
+            flex: 0 0 calc(50% - 6px);
+            max-width: calc(50% - 6px);
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .stat-value {
+            font-size: 1.15rem !important;
+        }
+
+        .stat-icon-box {
+            width: 34px !important;
+            height: 34px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .stat-card {
+            padding: 12px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .col-xl-2 {
+            flex: 0 0 calc(50% - 6px);
+            max-width: calc(50% - 6px);
+        }
+
+        .col-xl-3 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        #userTable td {
+            padding: 10px 12px;
+        }
+
+        .qa-arrow {
+            display: none;
+        }
+
+        .quick-action-card {
+            padding: 12px 14px;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Control <span style="color:var(--pr-orange);">Center</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-regular fa-calendar me-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")
+            </p>
+        </div>
+        <a asp-action="Create" asp-controller="Admin" class="btn btn-primary" style="font-size:13px;padding:8px 18px;white-space:nowrap;">
+            <i class="fa-solid fa-user-plus me-2"></i>ADD USER
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        @foreach (var stat in new[] {
+                new { Label = "Revenue", Value = $"Rs. {Model.TotalRevenue:N0}", Icon = "fa-solid fa-coins", Bg = "#fff3e0", IconColor = "#e65100" },
+                new { Label = "Bookings", Value = Model.TotalBookings.ToString(), Icon = "fa-solid fa-ticket", Bg = "#e3f2fd", IconColor = "#1565c0" },
+                new { Label = "Trains", Value = Model.TotalTrains.ToString(), Icon = "fa-solid fa-train", Bg = "#e8f5e9", IconColor = "#2e7d32" },
+                new { Label = "Cancelled", Value = Model.CancelledTickets.ToString(), Icon = "fa-solid fa-ban", Bg = "#ffebee", IconColor = "#c62828" },
+                new { Label = "Waiting", Value = Model.WaitingListCount.ToString(), Icon = "fa-solid fa-hourglass-half", Bg = "#fff8e1", IconColor = "#f57c00" },
+                new { Label = "Users", Value = Model.TotalUsers.ToString(), Icon = "fa-solid fa-users", Bg = "#e3f2fd", IconColor = "#1976d2" }
+                })
+        {
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card" style="border-left:3px solid @stat.IconColor;">
+                    <div class="stat-icon-box" style="background:@stat.Bg;">
+                        <i class="@stat.Icon" style="color:@stat.IconColor;font-size:15px;"></i>
+                    </div>
+                    <div class="stat-label">@stat.Label</div>
+                    <div class="stat-value">@stat.Value</div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row g-4 mb-4">
+        <div class="col-sm-4 col-xl-4">
+            <a asp-action="Index" asp-controller="Station" class="quick-action-card" style="border-left:3px solid var(--pr-orange);">
+                <div class="qa-icon" style="background:var(--pr-lightorange);">
+                    <i class="fa-solid fa-train-subway" style="color:var(--pr-orange);"></i>
+                </div>
+                <div>
+                    <div class="qa-title">Stations</div>
+                    <div class="qa-sub">Manage infrastructure</div>
+                </div>
+                <i class="fa-solid fa-chevron-right qa-arrow"></i>
+            </a>
+        </div>
+        <div class="col-sm-4 col-xl-4">
+            <a asp-action="Index" asp-controller="Train" class="quick-action-card" style="border-left:3px solid var(--pr-blue);">
+                <div class="qa-icon" style="background:var(--pr-paleblue);">
+                    <i class="fa-solid fa-train" style="color:var(--pr-blue);"></i>
+                </div>
+                <div>
+                    <div class="qa-title">Trains</div>
+                    <div class="qa-sub">Fleet management</div>
+                </div>
+                <i class="fa-solid fa-chevron-right qa-arrow"></i>
+            </a>
+        </div>
+        <div class="col-sm-4 col-xl-4">
+            <a asp-action="Index" asp-controller="TrainSchedule" class="quick-action-card" style="border-left:3px solid #2e7d32;">
+                <div class="qa-icon" style="background:#e8f5e9;">
+                    <i class="fa-solid fa-route" style="color:#2e7d32;"></i>
+                </div>
+                <div>
+                    <div class="qa-title">Schedules</div>
+                    <div class="qa-sub">Route configuration</div>
+                </div>
+                <i class="fa-solid fa-chevron-right qa-arrow"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="card" style="border-radius:12px;overflow:hidden;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;white-space:nowrap;">
+                <i class="fa-solid fa-users-gear me-2" style="color:var(--pr-orange);"></i>User Directory
+            </h6>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+=                <div style="position:relative;">
+                    <select id="roleFilter" onchange="filterTable()" style="appearance:none;-webkit-appearance:none;background:#fff;border:1.5px solid var(--pr-border);border-radius:30px;padding:6px 32px 6px 12px;font-size:12px;color:var(--pr-text);cursor:pointer;outline:none;transition:border-color 0.2s;">
+                        <option value="">All Roles</option>
+                        <option value="admin">Admin</option>
+                        <option value="clerk">Clerk</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--pr-light);pointer-events:none;"></i>
+                </div>
+=                <div style="background:#fff;border:1.5px solid var(--pr-border);border-radius:30px;padding:6px 14px;display:flex;align-items:center;gap:8px;flex:1 1 180px;max-width:240px;">
+                    <i class="fa-solid fa-magnifying-glass" style="color:var(--pr-light);font-size:12px;flex-shrink:0;"></i>
+                    <input type="text" id="userInput" onkeyup="filterTable()" placeholder="Search name or email..."
+                           style="background:transparent;border:none;color:var(--pr-text);outline:none;width:100%;font-size:13px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-table-wrap">
+            <table class="table mb-0" id="userTable" style="min-width:560px;">
+                <thead>
+                    <tr>
+                        <th style="padding-left:16px;">USER</th>
+                        <th>ROLE</th>
+                        <th class="d-none d-sm-table-cell">STATUS</th>
+                        <th class="text-end" style="padding-right:16px;">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.UsersList != null)
+                    {
+                        var rowNum = 0;
+                        foreach (var u in Model.UsersList)
+                        {
+                            rowNum++;
+                            <tr data-name="@u.Name?.ToLower()" data-email="@u.Email?.ToLower()" data-role="@u.Role?.ToLower()" data-active="@u.IsActive.ToString().ToLower()">
+                                <td style="padding-left:16px;">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div style="width:36px;height:36px;background:var(--pr-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;font-family:'Playfair Display',serif;flex-shrink:0;">
+                                            @(!string.IsNullOrEmpty(u.Name) ? u.Name.Substring(0, 1).ToUpper() : "?")
+                                        </div>
+                                        <div style="min-width:0;">
+                                            <div class="fw-semibold text-truncate" style="font-size:13px;color:var(--pr-text);">@u.Name</div>
+                                            <div class="text-truncate" style="font-size:11px;color:var(--pr-muted);">@u.Email</div>
+                                            <span class="d-sm-none" style="font-size:10px;color:@(u.IsActive ? "var(--pr-green)" : "var(--pr-red)");font-weight:600;">
+                                                @(u.IsActive ? "● Active" : "● Offline")
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="role-badge @(u.Role?.ToLower() == "clerk" ? "role-clerk" : "role-admin")">
+                                        @u.Role
+                                    </span>
+                                </td>
+                                <td class="d-none d-sm-table-cell">
+                                    <span class="status-dot @(u.IsActive ? "status-active" : "status-offline")">
+                                        <span class="dot"></span>
+                                        @(u.IsActive ? "Active" : "Offline")
+                                    </span>
+                                </td>
+                                <td class="text-end" style="padding-right:16px;">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-action="Edit" asp-route-id="@u.UserId" class="dash-btn edit" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@u.UserId" class="dash-btn del" title="Delete" onclick="return confirm('Delete this user?')">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.UsersList == null || !Model.UsersList.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fa-solid fa-users-slash" style="font-size:32px;color:var(--pr-light);"></i>
+                <p class="mt-2 mb-0" style="color:var(--pr-muted);font-size:13px;">No users found</p>
+            </div>
+        }
+
+        @if (Model.UsersList != null && Model.UsersList.Any())
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center px-3 px-md-4 py-3 gap-2" style="border-top:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                <span id="tableCount" style="font-size:11px;color:var(--pr-muted);font-weight:600;">
+                    Showing <strong style="color:var(--pr-navy);">@Model.UsersList.Count</strong> user@(Model.UsersList.Count != 1 ? "s" : "")
+                </span>
+                <div class="d-flex align-items-center gap-3" style="font-size:11px;">
+                    <span class="d-flex align-items-center gap-1" style="color:var(--pr-muted);">
+                        <span style="width:7px;height:7px;border-radius:50%;background:var(--pr-green);display:inline-block;"></span>
+                        Active: <strong style="color:var(--pr-navy);">@Model.UsersList.Count(u => u.IsActive)</strong>
+                    </span>
+                    <span class="d-flex align-items-center gap-1" style="color:var(--pr-muted);">
+                        <span style="width:7px;height:7px;border-radius:50%;background:var(--pr-red);display:inline-block;"></span>
+                        Offline: <strong style="color:var(--pr-navy);">@Model.UsersList.Count(u => !u.IsActive)</strong>
+                    </span>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function filterTable() {
+        var q = document.getElementById("userInput").value.toLowerCase();
+        var role = document.getElementById("roleFilter").value.toLowerCase();
+        var rows = document.querySelectorAll("#userTable tbody tr");
+        var visible = 0;
+
+        for (var i = 0; i < rows.length; i++) {
+            var name = rows[i].getAttribute("data-name") || "";
+            var email = rows[i].getAttribute("data-email") || "";
+            var r = rows[i].getAttribute("data-role") || "";
+
+            var matchText = name.indexOf(q) !== -1 || email.indexOf(q) !== -1;
+            var matchRole = !role || r === role;
+
+            if (matchText && matchRole) {
+                rows[i].style.display = "";
+                visible++;
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+
+        var countEl = document.getElementById("tableCount");
+        if (countEl) {
+            var total = rows.length;
+            countEl.innerHTML = visible === total
+                ? 'Showing <strong style="color:var(--pr-navy);">' + total + '</strong> user' + (total !== 1 ? 's' : '')
+                : 'Showing <strong style="color:var(--pr-navy);">' + visible + '</strong> of <strong style="color:var(--pr-navy);">' + total + '</strong> user' + (total !== 1 ? 's' : '');
+        }
+    }
+</script>

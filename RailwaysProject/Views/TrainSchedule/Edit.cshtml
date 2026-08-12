@@ -1,0 +1,326 @@
+﻿@model RailwaysProject.Models.TrainSchedule
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add Schedule";
+}
+<style>
+    .schedule-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        border-radius: 8px !important;
+        font-size: 13px !important;
+        color: var(--pr-text) !important;
+        transition: all 0.25s ease !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        color-scheme: light;
+    }
+
+    select.schedule-input {
+        cursor: pointer;
+        background-image: none !important;
+    }
+
+    .schedule-input:focus {
+        border-color: var(--pr-orange) !important;
+        box-shadow: 0 0 0 3px rgba(237, 108, 2, 0.12) !important;
+        outline: none !important;
+    }
+
+    .schedule-input::placeholder {
+        color: var(--pr-light) !important;
+    }
+
+    .schedule-input:focus ~ i,
+    .schedule-input:focus + i {
+        color: var(--pr-orange) !important;
+    }
+
+    div:has(.schedule-input:focus) > i {
+        color: var(--pr-orange) !important;
+    }
+
+    .schedule-btn-submit {
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 11px 26px;
+        transition: all 0.25s ease;
+        box-shadow: 0 3px 12px rgba(237, 108, 2, 0.25);
+    }
+
+        .schedule-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(237, 108, 2, 0.4);
+            color: #fff;
+        }
+
+        .schedule-btn-submit:active {
+            transform: translateY(0);
+        }
+
+    .schedule-btn-cancel {
+        border: 1.5px solid var(--pr-border) !important;
+        border-radius: 8px !important;
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.3px;
+        padding: 11px 22px;
+        color: var(--pr-muted) !important;
+        background: #fff !important;
+        transition: all 0.25s ease;
+    }
+
+        .schedule-btn-cancel:hover {
+            background: var(--pr-iceblue) !important;
+            border-color: var(--pr-light) !important;
+            color: var(--pr-text) !important;
+        }
+
+    .card {
+        transition: box-shadow 0.25s ease;
+    }
+
+        .card:hover {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+
+    @@media (max-width: 991px) {
+        .col-lg-4.col-xl-5 {
+            order: -1;
+        }
+
+            .col-lg-4.col-xl-5 .d-flex.flex-column {
+                flex-direction: row !important;
+                flex-wrap: wrap;
+            }
+
+            .col-lg-4.col-xl-5 .card {
+                flex: 1 1 calc(50% - 12px);
+                min-width: 200px;
+            }
+    }
+
+    @@media (max-width: 575px) {
+        .col-lg-4.col-xl-5 .d-flex.flex-column {
+            flex-direction: column !important;
+        }
+
+        .col-lg-4.col-xl-5 .card {
+            flex: 1 1 100%;
+        }
+
+        .schedule-btn-submit,
+        .schedule-btn-cancel {
+            flex: 1;
+            text-align: center;
+            justify-content: center;
+            padding: 11px 16px;
+            font-size: 11px;
+        }
+
+        .d-flex.flex-wrap.gap-2.justify-content-end {
+            justify-content: stretch !important;
+        }
+
+        .schedule-input {
+            padding: 10px 12px 10px 38px !important;
+            font-size: 13px !important;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Add New <span style="color:var(--pr-orange);">Stop</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-solid fa-route me-1"></i> Route Configuration
+            </p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary" style="font-size:13px;padding:8px 18px;white-space:nowrap;border-radius:8px;">
+            <i class="fa-solid fa-arrow-left me-2"></i>BACK TO LIST
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card" style="border-radius:14px;overflow:hidden;">
+                <div class="p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:42px;height:42px;background:var(--pr-lightorange);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fa-solid fa-signs-post" style="color:var(--pr-orange);font-size:17px;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">Schedule Details</h6>
+                            <p class="mb-0" style="font-size:11px;color:var(--pr-muted);">Fill in the stop information below</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 p-md-4">
+                    @if (TempData["Err"] != null)
+                    {
+                        <div class="alert alert-danger d-flex align-items-center py-2 mb-4" style="font-size:13px;border-radius:8px;border:none;">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["Err"]
+                        </div>
+                    }
+
+                    <form method="post" asp-action="Create">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label" style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--pr-muted);margin-bottom:6px;">
+                                Select Train <span style="color:var(--pr-red);">*</span>
+                            </label>
+                            <div style="position:relative;">
+                                <i class="fa-solid fa-train" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--pr-light);font-size:13px;pointer-events:none;z-index:5;transition:0.3s;"></i>
+                                <select name="TrainId" class="form-select schedule-input" required style="padding-left:40px;">
+                                    <option value="" disabled selected>-- Choose Train --</option>
+                                    @if (ViewBag.Trains != null)
+                                    {
+                                        @foreach (var t in ViewBag.Trains)
+                                        {
+                                            <option value="@t.TrainId">@t.TrainNo — @t.TrainName</option>
+                                        }
+                                    }
+                                </select>
+                                <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--pr-light);font-size:10px;pointer-events:none;">▼</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--pr-muted);margin-bottom:6px;">
+                                Select Station <span style="color:var(--pr-red);">*</span>
+                            </label>
+                            <div style="position:relative;">
+                                <i class="fa-solid fa-location-dot" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--pr-light);font-size:13px;pointer-events:none;z-index:5;transition:0.3s;"></i>
+                                <select name="StationId" class="form-select schedule-input" required style="padding-left:40px;">
+                                    <option value="" disabled selected>-- Choose Station --</option>
+                                    @if (ViewBag.Stations != null)
+                                    {
+                                        @foreach (var s in ViewBag.Stations)
+                                        {
+                                            <option value="@s.StationId">@s.StationName (@s.StationCode)</option>
+                                        }
+                                    }
+                                </select>
+                                <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--pr-light);font-size:10px;pointer-events:none;">▼</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label" style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--pr-muted);margin-bottom:6px;">
+                                    Arrival Time <span style="color:var(--pr-red);">*</span>
+                                </label>
+                                <div style="position:relative;">
+                                    <i class="fa-regular fa-clock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--pr-light);font-size:13px;pointer-events:none;z-index:5;transition:0.3s;"></i>
+                                    <input type="time" asp-for="ArrivalTime" class="form-control schedule-input" required style="padding-left:40px;">
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--pr-muted);margin-bottom:6px;">
+                                    Departure Time <span style="color:var(--pr-red);">*</span>
+                                </label>
+                                <div style="position:relative;">
+                                    <i class="fa-solid fa-clock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--pr-light);font-size:13px;pointer-events:none;z-index:1;transition:0.3s;"></i>
+                                    <input type="time" asp-for="DepartureTime" class="form-control schedule-input" required style="padding-left:40px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label" style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--pr-muted);margin-bottom:6px;">
+                                Distance From Source (KM) <span style="color:var(--pr-red);">*</span>
+                            </label>
+                            <div style="position:relative;">
+                                <i class="fa-solid fa-ruler-horizontal" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--pr-light);font-size:13px;pointer-events:none;z-index:5;transition:0.3s;"></i>
+                                <input type="number" asp-for="Distance" class="form-control schedule-input" placeholder="0" required style="padding-left:40px;">
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 justify-content-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary schedule-btn-cancel">
+                                <i class="fa-solid fa-xmark me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn schedule-btn-submit">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> SAVE STOP
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-xl-5">
+            <div class="d-flex flex-column gap-3">
+
+
+                <div class="card" style="border-radius:14px;overflow:hidden;">
+                    <div class="p-3 p-md-4">
+                        <h6 class="fw-bold mb-3" style="font-size:14px;color:var(--pr-text);font-family:'Playfair Display',serif;">
+                            <i class="fa-solid fa-database me-2" style="color:var(--pr-orange);font-size:13px;"></i>Database Status
+                        </h6>
+                        <div class="d-flex justify-content-between align-items-center pb-3 mb-3" style="border-bottom:1px solid var(--pr-border);">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:30px;height:30px;background:var(--pr-paleblue);border-radius:7px;display:flex;align-items:center;justify-content:center;">
+                                    <i class="fa-solid fa-train" style="color:var(--pr-blue);font-size:11px;"></i>
+                                </div>
+                                <span style="font-size:12px;color:var(--pr-muted);">Total Trains</span>
+                            </div>
+                            <span class="fw-bold" style="font-size:18px;color:var(--pr-navy);font-family:'Playfair Display',serif;">
+                                @(ViewBag.Trains != null ? ((List<RailwaysProject.Models.Train>)ViewBag.Trains).Count : 0)
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:30px;height:30px;background:var(--pr-lightorange);border-radius:7px;display:flex;align-items:center;justify-content:center;">
+                                    <i class="fa-solid fa-map-pin" style="color:var(--pr-orange);font-size:11px;"></i>
+                                </div>
+                                <span style="font-size:12px;color:var(--pr-muted);">Total Stations</span>
+                            </div>
+                            <span class="fw-bold" style="font-size:18px;color:var(--pr-navy);font-family:'Playfair Display',serif;">
+                                @(ViewBag.Stations != null ? ((List<RailwaysProject.Models.Station>)ViewBag.Stations).Count : 0)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-radius:14px;overflow:hidden;">
+                    <div class="p-3 p-md-5">
+                        <h6 class="fw-bold mb-3" style="font-size:14px;color:var(--pr-text);font-family:'Playfair Display',serif;">
+                            <i class="fa-solid fa-list-check me-2" style="color:var(--pr-orange);font-size:13px;"></i>Quick Steps
+                        </h6>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var step in new[] {
+                                                        new { Num = "1", Text = "Select the train" },
+                                                        new { Num = "2", Text = "Pick a station" },
+                                                        new { Num = "3", Text = "Set arrival & departure" },
+                                                        new { Num = "4", Text = "Enter distance & save" }
+                                                        })
+                            {
+                                <div class="d-flex align-items-center gap-3" style="padding:8px 0;">
+                                    <div style="width:24px;height:24px;background:var(--pr-lightorange);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                        <span style="font-size:11px;font-weight:700;color:var(--pr-orange);">@step.Num</span>
+                                    </div>
+                                    <span style="font-size:12px;color:var(--pr-muted);">@step.Text</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+

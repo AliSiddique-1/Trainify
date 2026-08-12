@@ -1,0 +1,417 @@
+﻿@model List<RailwaysProject.Models.Train>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Train Master";
+}
+
+<style>
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i {
+            color: var(--pr-blue);
+        }
+
+    .dash-input {
+        background: var(--pr-iceblue) !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: var(--radius) !important;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-blue) !important;
+            box-shadow: 0 0 0 3px rgba(21,101,192,0.08) !important;
+            background: #fff !important;
+        }
+
+    .dash-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--pr-muted);
+        margin-bottom: 6px;
+    }
+
+    .dash-tbl-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-tbl-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    .dash-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+
+        .dash-btn i {
+            font-size: 12px;
+        }
+
+        .dash-btn.edit {
+            background: var(--pr-paleblue);
+            color: var(--pr-blue);
+            border: 1px solid rgba(21,101,192,0.1);
+        }
+
+            .dash-btn.edit:hover {
+                background: var(--pr-blue);
+                color: #fff;
+                border-color: var(--pr-blue);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(21,101,192,0.25);
+            }
+
+        .dash-btn.del {
+            background: var(--pr-lightred);
+            color: var(--pr-red);
+            border: 1px solid rgba(198,40,40,0.1);
+        }
+
+            .dash-btn.del:hover {
+                background: var(--pr-red);
+                color: #fff;
+                border-color: var(--pr-red);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(198,40,40,0.25);
+            }
+
+    .train-code-badge {
+        display: inline-block;
+        background: rgba(211,47,47,0.07);
+        color: var(--pr-orange);
+        border: 1px solid rgba(211,47,47,0.15);
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: monospace;
+        letter-spacing: 0.5px;
+    }
+
+    .route-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+    }
+
+        .route-chip > i {
+            font-size: 9px;
+            color: var(--pr-light);
+        }
+
+    .route-origin {
+        color: var(--pr-blue);
+        font-weight: 600;
+    }
+
+    .route-dest {
+        color: var(--pr-orange);
+        font-weight: 600;
+    }
+
+    .time-chip {
+        display: inline-block;
+        background: var(--pr-iceblue);
+        border: 1px solid var(--pr-border);
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        font-family: monospace;
+        color: var(--pr-text);
+    }
+
+    .fare-cell {
+        font-size: 12px;
+        font-family: monospace;
+        color: var(--pr-text);
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Train <span style="color:var(--pr-orange);">Master</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-solid fa-train me-1"></i> Fleet & Configuration Management
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" style="border-radius:var(--radius);font-size:13px;padding:10px 16px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>@TempData["Err"]</span>
+        </div>
+    }
+
+    <div class="card mb-4" style="border-top:3px solid var(--pr-orange);">
+        <div class="p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">
+                <i class="fa-solid fa-plus-circle me-2" style="color:var(--pr-orange);"></i>Add New Train
+            </h6>
+        </div>
+
+        <form asp-action="Create" method="post" class="p-3 p-md-4">
+            @Html.AntiForgeryToken()
+            <div class="row g-3 mb-1">
+                <div class="col-md-4">
+                    <label class="dash-label">Train Number <span style="color:var(--pr-red);">*</span></label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-hashtag"></i>
+                        <input name="TrainNo" type="number" class="form-control dash-input" placeholder="e.g. 10205" required>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <label class="dash-label">Train Name <span style="color:var(--pr-red);">*</span></label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-train"></i>
+                        <input name="TrainName" type="text" class="form-control dash-input" placeholder="e.g. Tejas Express" required autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-1">
+                <div class="col-md-4">
+                    <label class="dash-label">From Station <span style="color:var(--pr-red);">*</span></label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <input name="RouteFrom" type="text" class="form-control dash-input" placeholder="Origin" required autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="dash-label">To Station <span style="color:var(--pr-red);">*</span></label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <input name="RouteTo" type="text" class="form-control dash-input" placeholder="Destination" required autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="dash-label">Via Station</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-signs-post"></i>
+                        <input name="BetweenStation" type="text" class="form-control dash-input" placeholder="Intermediate (optional)" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-1">
+                <div class="col-md-4">
+                    <label class="dash-label">Departure Time <span style="color:var(--pr-red);">*</span></label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-clock"></i>
+                        <input name="DepartureTime" type="time" class="form-control dash-input" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="dash-label">Compartments</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-cubes"></i>
+                        <input name="NoOfCompartments" type="number" class="form-control dash-input" placeholder="0">
+                    </div>
+                </div>
+                <div class="col-md-4"></div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 my-3" style="border-top:1px dashed var(--pr-border);padding-top:10px;">
+                <i class="fa-solid fa-rupee-sign" style="font-size:11px;color:var(--pr-orange);"></i>
+                <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--pr-muted);" class="mt-2">Class-wise Fares</span>
+            </div>
+
+            <div class="row g-3 mb-1">
+                <div class="col-md-4">
+                    <label class="dash-label">1AC Fare</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-star"></i>
+                        <input name="AC1" type="number" class="form-control dash-input" placeholder="0">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="dash-label">2AC Fare</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                        <input name="AC2" type="number" class="form-control dash-input" placeholder="0">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="dash-label">3AC Fare</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-grip"></i>
+                        <input name="AC3" type="number" class="form-control dash-input" placeholder="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="dash-label">Sleeper Fare</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-bed"></i>
+                        <input name="Sleeper" type="number" class="form-control dash-input" placeholder="0">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="dash-label">General Fare</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-chair"></i>
+                        <input name="General" type="number" class="form-control dash-input" placeholder="0">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100" style="padding:11px;font-size:13px;height:44px;">
+                        <i class="fa-solid fa-plus me-2"></i> Register Train
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card" style="overflow:hidden;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">
+                <i class="fa-solid fa-list-check me-2" style="color:var(--pr-orange);"></i>Registered Trains
+            </h6>
+            <div style="background:var(--pr-card);border:1.5px solid var(--pr-border);border-radius:30px;padding:5px 14px;display:flex;align-items:center;gap:8px;flex:1 1 180px;max-width:240px;">
+                <i class="fa-solid fa-magnifying-glass" style="color:var(--pr-light);font-size:12px;flex-shrink:0;"></i>
+                <input type="text" id="trainInput" onkeyup="filterTrains()" placeholder="Filter trains..."
+                       style="background:transparent;border:none;color:var(--pr-text);outline:none;width:100%;font-size:13px;">
+            </div>
+        </div>
+
+        <div class="dash-tbl-scroll">
+            <table class="table mb-0" id="trainTable" style="min-width:920px;">
+                <thead>
+                    <tr>
+                        <th style="padding-left:16px;">NO.</th>
+                        <th>TRAIN NAME</th>
+                        <th>ROUTE</th>
+                        <th class="d-none d-xl-table-cell">VIA</th>
+                        <th class="text-center d-none d-md-table-cell">DEP.</th>
+                        <th class="text-center d-none d-lg-table-cell">CMP</th>
+                        <th class="text-center d-none d-xl-table-cell">1AC</th>
+                        <th class="text-center d-none d-xl-table-cell">2AC</th>
+                        <th class="text-center d-none d-xl-table-cell">3AC</th>
+                        <th class="text-center d-none d-lg-table-cell">SLPR</th>
+                        <th class="text-center d-none d-lg-table-cell">GEN</th>
+                        <th class="text-end" style="padding-right:16px;">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var t in Model)
+                        {
+                            <tr>
+                                <td style="padding-left:16px;">
+                                    <span class="train-code-badge">@t.TrainNo</span>
+                                </td>
+                                <td>
+                                    <span style="font-size:13px;font-weight:600;color:var(--pr-navy);">@t.TrainName</span>
+                                </td>
+                                <td>
+                                    <div class="route-chip">
+                                        <span class="route-origin">@t.RouteFrom</span>
+                                        <i class="fa-solid fa-arrow-right-long"></i>
+                                        <span class="route-dest">@t.RouteTo</span>
+                                    </div>
+                                </td>
+                                <td class="d-none d-xl-table-cell">
+                                    <span style="font-size:11px;color:var(--pr-muted);">@(string.IsNullOrEmpty(t.BetweenStation) ? "—" : t.BetweenStation)</span>
+                                </td>
+                                <td class="text-center d-none d-md-table-cell">
+                                    <span class="time-chip">@t.DepartureTime</span>
+                                </td>
+                                <td class="text-center d-none d-lg-table-cell">
+                                    <span style="font-size:12px;color:var(--pr-muted);font-family:monospace;">@t.NoOfCompartments</span>
+                                </td>
+                                <td class="text-center d-none d-xl-table-cell"><span class="fare-cell">@t.AC1</span></td>
+                                <td class="text-center d-none d-xl-table-cell"><span class="fare-cell">@t.AC2</span></td>
+                                <td class="text-center d-none d-xl-table-cell"><span class="fare-cell">@t.AC3</span></td>
+                                <td class="text-center d-none d-lg-table-cell"><span class="fare-cell">@t.Sleeper</span></td>
+                                <td class="text-center d-none d-lg-table-cell"><span class="fare-cell">@t.General</span></td>
+                                <td class="text-end" style="padding-right:16px;">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-action="Edit" asp-route-id="@t.TrainId" class="dash-btn edit" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@t.TrainId" class="dash-btn del" title="Delete"
+                                           onclick="return confirm('Delete this train?')">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fa-solid fa-train" style="font-size:32px;color:var(--pr-light);"></i>
+                <p class="mt-2 mb-0" style="color:var(--pr-muted);font-size:13px;">No trains found in the system.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function filterTrains() {
+        var q = document.getElementById("trainInput").value.toLowerCase();
+        var rows = document.getElementById("trainTable").getElementsByTagName("tr");
+        for (var i = 0; i < rows.length; i++) {
+            var txt = rows[i].innerText.toLowerCase();
+            rows[i].style.display = txt.indexOf(q) !== -1 ? "" : "none";
+        }
+    }
+</script>

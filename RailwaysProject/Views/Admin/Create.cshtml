@@ -1,0 +1,320 @@
+﻿@model RailwaysProject.Models.User
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Create New Account";
+}
+
+
+<style>
+.stat-card {
+        background: var(--pr-card);
+        border: 1px solid var(--pr-border);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        transition: box-shadow 0.2s;
+    }
+
+        .stat-card:hover {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+    .sc-label {
+        font-size: 9px;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .sc-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        line-height: 1.2;
+    }
+
+    @@media (min-width: 576px) {
+        .stat-card {
+            padding: 18px;
+        }
+
+        .sc-label {
+            font-size: 10px;
+            margin-bottom: 3px;
+        }
+
+        .sc-value {
+            font-size: 1.35rem;
+        }
+    }
+
+    .dash-tbl-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-tbl-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    @@media print {
+        .no-print {
+            display: none !important;
+        }
+
+        body {
+            background: #fff !important;
+            color: #000 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .stat-card {
+            border: 1px solid #ccc !important;
+            background: #fff !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+
+            .stat-card div[style*="width:38px"] {
+                display: none !important;
+            }
+
+        .sc-label {
+            color: #888 !important;
+        }
+
+        .sc-value {
+            color: #000 !important;
+            font-size: 16px !important;
+        }
+
+        .card {
+            border: 1px solid #000 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            overflow: visible !important;
+        }
+
+        .dash-tbl-scroll {
+            overflow: visible !important;
+        }
+
+        table {
+            min-width: 0 !important;
+        }
+
+            table thead th {
+                background: #f5f5f5 !important;
+                color: #333 !important;
+                border-bottom: 2px solid #333 !important;
+            }
+
+            table td {
+                color: #000 !important;
+                border-bottom: 1px solid #ddd !important;
+            }
+
+                table td span[style*="background"] {
+                    background: #f0f0f0 !important;
+                    color: #333 !important;
+                    border: 1px solid #ccc !important;
+                }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                New <span style="color:var(--pr-orange);">Account</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-solid fa-shield-halved me-1"></i> Create secure access for system personnel
+            </p>
+        </div>
+        <a asp-action="Dashboard" class="btn btn-outline-secondary" style="font-size:13px;padding:7px 16px;white-space:nowrap;">
+            <i class="fa-solid fa-arrow-left me-2" style="font-size:11px;"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="dash-info-panel">
+                <div style="width:52px;height:52px;background:var(--pr-paleblue);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;border:1px solid rgba(21,101,192,0.12);">
+                    <i class="fa-solid fa-user-shield" style="font-size:22px;color:var(--pr-blue);"></i>
+                </div>
+                <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--pr-navy);margin-bottom:10px;line-height:1.3;">
+                    Admin Access<br>Control
+                </h2>
+                <p style="color:var(--pr-muted);font-size:13px;line-height:1.7;margin-bottom:24px;">
+                    Create secure accounts for operators, clerks, and administrators. Only authorized personnel can access the railway management system.
+                </p>
+
+                <div style="border-top:1px solid var(--pr-border);padding-top:20px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:32px;height:32px;background:var(--pr-paleblue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(21,101,192,0.1);">
+                            <i class="fa-solid fa-check" style="font-size:12px;color:var(--pr-blue);"></i>
+                        </div>
+                        <span style="font-size:13px;color:var(--pr-text);">Role-Based Access</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:32px;height:32px;background:var(--pr-paleblue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(21,101,192,0.1);">
+                            <i class="fa-solid fa-lock" style="font-size:12px;color:var(--pr-blue);"></i>
+                        </div>
+                        <span style="font-size:13px;color:var(--pr-text);">Secure Encryption</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:32px;height:32px;background:var(--pr-paleblue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(21,101,192,0.1);">
+                            <i class="fa-solid fa-clock-rotate-left" style="font-size:12px;color:var(--pr-blue);"></i>
+                        </div>
+                        <span style="font-size:13px;color:var(--pr-text);">Activity Logging</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="dash-form-card">
+                <div class="d-lg-none text-center mb-4 pb-3" style="border-bottom:1px solid var(--pr-border);">
+                    <div style="width:44px;height:44px;background:var(--pr-paleblue);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;border:1px solid rgba(21,101,192,0.12);">
+                        <i class="fa-solid fa-user-shield" style="font-size:18px;color:var(--pr-blue);"></i>
+                    </div>
+                    <h5 class="mb-0" style="font-family:'Playfair Display',serif;color:var(--pr-navy);">Create Account</h5>
+                </div>
+
+                <h5 class="mb-4 d-none d-lg-block fw-bold" style="font-family:'Playfair Display',serif;color:var(--pr-navy);font-size:16px;">
+                    User Details
+                </h5>
+
+                <form method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="dash-label">Full Name <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-user"></i>
+                                <input type="text" name="Name" class="form-control dash-input" placeholder="e.g. Ali Ahmed" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="dash-label">Assign Role <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <select name="Role" class="form-select dash-input" required>
+                                    <option value="Admin">Administrator</option>
+                                    <option value="Clerk" selected>System Clerk</option>
+                                    <option value="Passenger">Passenger</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="dash-label">Email Address <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" name="Email" class="form-control dash-input" placeholder="ali@railways.gov.pk" required>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="dash-label">Password <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" name="Password" id="pwInput" class="form-control dash-input" placeholder="Minimum 6 characters" required oninput="checkPw(this.value)">
+                                <button type="button" onclick="togglePw()" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--pr-light);cursor:pointer;padding:4px;">
+                                    <i class="fa-solid fa-eye" id="pwIcon" style="font-size:13px;"></i>
+                                </button>
+                            </div>
+                            <div style="display:flex;gap:4px;margin-top:8px;">
+                                <div style="flex:1;height:3px;border-radius:2px;background:var(--pr-border);overflow:hidden;"><div id="pw1" style="height:100%;width:0;transition:all 0.25s;border-radius:2px;"></div></div>
+                                <div style="flex:1;height:3px;border-radius:2px;background:var(--pr-border);overflow:hidden;"><div id="pw2" style="height:100%;width:0;transition:all 0.25s;border-radius:2px;"></div></div>
+                                <div style="flex:1;height:3px;border-radius:2px;background:var(--pr-border);overflow:hidden;"><div id="pw3" style="height:100%;width:0;transition:all 0.25s;border-radius:2px;"></div></div>
+                                <div style="flex:1;height:3px;border-radius:2px;background:var(--pr-border);overflow:hidden;"><div id="pw4" style="height:100%;width:0;transition:all 0.25s;border-radius:2px;"></div></div>
+                            </div>
+                            <span id="pwText" style="font-size:10px;margin-top:4px;display:block;height:14px;"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="dash-label">Account Status</label>
+                            <div class="dash-status-group">
+                                <label class="dash-status-opt active">
+                                    <input type="radio" name="IsActive" value="true" checked>
+                                    <div class="dash-status-box">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span>Active</span>
+                                    </div>
+                                </label>
+                                <label class="dash-status-opt">
+                                    <input type="radio" name="IsActive" value="false">
+                                    <div class="dash-status-box">
+                                        <i class="fa-solid fa-circle-pause"></i>
+                                        <span>Inactive</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary" style="padding:12px;font-size:14px;letter-spacing:0.3px;">
+                                <i class="fa-solid fa-user-plus me-2"></i> Create Account
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePw() {
+        var inp = document.getElementById('pwInput');
+        var ico = document.getElementById('pwIcon');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            ico.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            inp.type = 'password';
+            ico.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    function checkPw(v) {
+        var s = 0;
+        if (v.length >= 6) s++;
+        if (v.length >= 10) s++;
+        if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+        if (/[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v)) s++;
+        var colors = ['#c62828', '#f57c00', '#1565c0', '#2e7d32'];
+        var labels = ['Weak', 'Fair', 'Good', 'Strong'];
+        var textColors = ['var(--pr-red)', 'var(--pr-orange)', 'var(--pr-blue)', 'var(--pr-green)'];
+        for (var i = 1; i <= 4; i++) {
+            var bar = document.getElementById('pw' + i);
+            bar.style.width = i <= s ? '100%' : '0%';
+            bar.style.backgroundColor = s > 0 ? colors[s - 1] : 'transparent';
+        }
+        var txt = document.getElementById('pwText');
+        if (v.length === 0) { txt.textContent = ''; txt.style.color = 'transparent'; }
+        else { txt.textContent = labels[s - 1] || 'Too short'; txt.style.color = textColors[s - 1] || 'var(--pr-red)'; }
+    }
+
+    document.querySelectorAll('.dash-status-opt input').forEach(function(r) {
+        r.addEventListener('change', function() {
+            document.querySelectorAll('.dash-status-opt').forEach(function(o) { o.classList.remove('active'); });
+            if (this.checked) this.closest('.dash-status-opt').classList.add('active');
+        });
+    });
+</script>

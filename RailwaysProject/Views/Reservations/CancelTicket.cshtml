@@ -1,0 +1,508 @@
+﻿@model RailwaysProject.Models.Reservation
+@{
+    Layout = "_ClerkLayout";
+    ViewData["Title"] = "Ticket Cancellation";
+}
+@{
+    bool canCancel = ViewBag.CanCancel as bool? ?? false;
+}
+<style>
+    .dash-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pr-muted);
+        text-decoration: none !important;
+        padding: 8px 18px;
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        background: #fff;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .dash-btn-back:hover {
+            color: var(--pr-blue);
+            border-color: var(--pr-blue);
+            background: var(--pr-paleblue);
+        }
+
+        .dash-btn-back:active {
+            transform: scale(0.97);
+        }
+
+    .search-group {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i:first-child {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i:first-child {
+            color: var(--pr-orange);
+        }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: 8px !important;
+        font-size: 13px;
+        transition: all 0.2s;
+        color-scheme: light;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 3px rgba(245, 108, 2, 0.1) !important;
+            outline: none !important;
+        }
+
+    .dash-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(245,124,0,0.25);
+    }
+
+        .dash-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245,124,0,0.4);
+            color: #fff;
+        }
+
+        .dash-btn-submit:active {
+            transform: translateY(0) scale(0.97);
+            box-shadow: 0 1px 4px rgba(245,124,0,0.3);
+            filter: brightness(0.9);
+        }
+
+    .dash-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #fff;
+        color: var(--pr-muted);
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        padding: 0 22px;
+        height: 44px;
+        text-decoration: none !important;
+        transition: all 0.2s;
+    }
+
+        .dash-btn-cancel:hover {
+            background: var(--pr-iceblue);
+            border-color: var(--pr-light);
+            color: var(--pr-text);
+        }
+
+        .dash-btn-cancel:active {
+            transform: scale(0.97);
+        }
+
+    .dash-btn-danger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-red), #b71c1c);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 0 26px;
+        height: 44px;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(198,40,40,0.25);
+    }
+
+        .dash-btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(198,40,40,0.4);
+            color: #fff;
+        }
+
+        .dash-btn-danger:active {
+            transform: translateY(0) scale(0.97);
+            box-shadow: 0 1px 4px rgba(198,40,40,0.3);
+            filter: brightness(0.9);
+        }
+
+    .status-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+        .status-dot .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+    .status-active {
+        color: var(--pr-green);
+    }
+
+        .status-active .dot {
+            background: var(--pr-green);
+        }
+
+    .status-offline {
+        color: var(--pr-red);
+    }
+
+        .status-offline .dot {
+            background: var(--pr-red);
+        }
+
+    .cancel-checkbox-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+    }
+
+    .cancel-check {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: #fff;
+        border: 1.5px solid var(--pr-border);
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        margin: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        flex-shrink: 0;
+    }
+
+        .cancel-check:checked {
+            background: var(--pr-red);
+            border-color: var(--pr-red);
+        }
+
+            .cancel-check:checked::after {
+                content: '';
+                position: absolute;
+                left: 6px;
+                top: 2px;
+                width: 6px;
+                height: 11px;
+                border: solid #fff;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg);
+            }
+
+        .cancel-check:focus {
+            box-shadow: 0 0 0 3px rgba(198,40,40,0.15);
+            outline: none;
+        }
+
+    .cancel-check-label {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+    }
+
+    .dash-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-table-wrap::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-table-wrap::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-table-wrap::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    .table th {
+        background: var(--pr-iceblue);
+        color: var(--pr-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    .table td {
+        padding: 14px;
+        border-bottom: 1px solid var(--pr-border);
+        vertical-align: middle;
+    }
+
+    .table tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        .table tbody tr:hover td {
+            background: var(--pr-iceblue);
+        }
+
+    @@media (max-width: 767.98px) {
+        .search-group {
+            flex-direction: column;
+        }
+
+        .dash-btn-submit {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .d-flex.flex-wrap.gap-3.justify-content-end {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .d-flex.flex-wrap.gap-2.justify-content-end {
+            flex-direction: column;
+        }
+
+        .dash-btn-cancel,
+        .dash-btn-danger {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .table td {
+            padding: 12px 10px;
+        }
+
+        .table th {
+            padding: 10px;
+            font-size: 10px;
+        }
+    }
+
+    @@media (max-width: 399.98px) {
+        .table td {
+            padding: 10px 8px;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Ticket <span style="color:var(--pr-orange);">Cancellation</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-solid fa-ban me-1"></i> Enter PNR to fetch booking details
+            </p>
+        </div>
+        <a asp-action="Dashboard" class="dash-btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+
+            <div class="card" style="border-radius:12px;overflow:hidden;">
+                <div class="d-flex align-items-center gap-3 p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div style="width:42px;height:42px;background:var(--pr-lightorange);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-magnifying-glass" style="color:var(--pr-orange);font-size:17px;"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">Find Reservation</h6>
+                        <p class="mb-0" style="font-size:11px;color:var(--pr-muted);">Enter 10-digit PNR number to proceed</p>
+                    </div>
+                </div>
+                <div class="p-3 p-md-4">
+                    <form asp-action="CancelTicket" method="get">
+                        <div class="search-group">
+                            <div class="dash-input-wrap" style="flex:1;">
+                                <i class="fa-solid fa-barcode"></i>
+                                <input type="text" name="pnr" value="@Model?.PNR" class="form-control dash-input" placeholder="Enter PNR number..." required style="font-family:monospace;letter-spacing:1px;text-transform:uppercase;">
+                            </div>
+                            <button type="submit" class="dash-btn-submit" style="height:44px;padding:0 28px;white-space:nowrap;">
+                                <i class="fa-solid fa-arrow-right"></i> Fetch
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @if (Model != null)
+            {
+                <form asp-action="ConfirmCancellation" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="pnr" value="@Model.PNR" />
+
+                    <div class="card" style="border-radius:12px;overflow:hidden;margin-top:16px;">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                            <div class="d-flex align-items-center gap-3">
+                                <div style="padding:8px 14px;background:var(--pr-paleblue);border:1.5px solid rgba(21,101,192,0.15);border-radius:8px;display:flex;align-items:center;gap:8px;">
+                                    <i class="fa-solid fa-barcode" style="color:var(--pr-blue);font-size:14px;"></i>
+                                    <span style="font-family:monospace;font-size:14px;font-weight:700;color:var(--pr-navy);letter-spacing:1px;">@Model.PNR</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2" style="font-size:12px;color:var(--pr-muted);">
+                                <i class="fa-solid fa-train" style="color:var(--pr-blue);"></i>
+                                <span class="fw-semibold" style="color:var(--pr-navy);">@Model.Train.TrainName</span>
+                                <span style="color:var(--pr-light);">•</span>
+                                <span>@Model.Train.TrainNo</span>
+                            </div>
+                        </div>
+
+                        <div style="margin:0 16px;margin-top:16px;background:var(--pr-lightorange);border:1.5px solid rgba(245,124,0,0.2);border-radius:10px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;">
+                            <div style="width:32px;height:32px;background:var(--pr-orange);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="fa-solid fa-triangle-exclamation" style="color:#fff;font-size:13px;"></i>
+                            </div>
+                            <div style="min-width:0;">
+                                <div style="font-size:12px;font-weight:700;color:var(--pr-darkorange);margin-bottom:2px;">Important</div>
+                                <div style="font-size:12px;color:var(--pr-text);line-height:1.5;">Select passengers carefully. Refund will be calculated automatically based on cancellation rules.</div>
+                            </div>
+                        </div>
+
+                        <div style="padding:16px;">
+                            <div class="dash-table-wrap" style="border:1px solid var(--pr-border);border-radius:10px;overflow:hidden;">
+                                <table class="table mb-0" style="min-width:480px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:60px;text-align:center;padding-left:16px;">Select</th>
+                                            <th>Passenger Name</th>
+                                            <th>Seat / Coach</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var p in Model.Passengers)
+                                        {
+                                            <tr>
+                                                <td class="text-center" style="padding-left:16px;">
+@if (p.Status != "Cancelled" && ViewBag.CanCancel == true){
+    <div class="cancel-checkbox-wrap">
+        <input type="checkbox"
+               name="selectedPassengers"
+               value="@p.PassengerId"
+               class="form-check-input cancel-check"
+               id="chk_@p.PassengerId">
+        <label for="chk_@p.PassengerId" class="cancel-check-label"></label>
+    </div>
+}
+else
+{
+    <i class="fa-solid fa-lock" style="color:#999;"></i>
+}
+                                                </td>
+                                                <td>
+                                                    <label for="chk_@p.PassengerId" style="font-size:13px;font-weight:600;color:var(--pr-navy);cursor:pointer;margin:0;">
+                                                        @p.Name
+                                                    </label>
+                                                </td>
+                                                <td>
+                                                    <span style="font-family:monospace;font-size:13px;color:var(--pr-text);background:var(--pr-iceblue);padding:4px 10px;border-radius:6px;">
+                                                        @p.SeatNo / @p.CoachNo
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @if (p.Status == "Cancelled")
+                                                    {
+                                                        <span class="status-dot status-offline"><span class="dot"></span>Cancelled</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="status-dot status-active"><span class="dot"></span>@p.Status</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-top:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                            <div>
+                                <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:4px;">Total Ticket Fare</div>
+                                <div style="font-size:22px;font-weight:700;color:var(--pr-navy);font-family:'Playfair Display',serif;line-height:1.2;">Rs. @Model.TotalFare.ToString("N0")</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                                <a asp-action="Dashboard" class="dash-btn-cancel">
+                                    <i class="fa-solid fa-arrow-left"></i> Back
+                                </a>
+                                @if ((bool)ViewBag.CanCancel)
+                                {
+                                    <button type="submit"
+                                            class="dash-btn-danger"
+                                            onclick="return confirm('Are you sure you want to cancel selected passengers?')">
+                                        <i class="fa-solid fa-xmark"></i> CONFIRM CANCELLATION
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="dash-btn-danger" disabled>
+                                        <i class="fa-solid fa-lock"></i> CANCELLATION NOT ALLOWED
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            }
+
+        </div>
+    </div>
+</div>

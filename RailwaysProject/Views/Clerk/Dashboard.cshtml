@@ -1,0 +1,429 @@
+﻿@model RailwaysProject.Models.DashboardViewModel
+@{
+    Layout = "_ClerkLayout";
+    ViewData["Title"] = "Clerk Dashboard";
+}
+
+
+<style>
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        padding: 16px;
+        transition: box-shadow 0.2s ease;
+    }
+
+        .stat-card:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+    .stat-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .stat-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        line-height: 1.2;
+    }
+
+    .role-clerk {
+        background: var(--pr-paleblue);
+        color: var(--pr-blue);
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+        .status-dot .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+    .status-active {
+        color: var(--pr-green);
+    }
+
+        .status-active .dot {
+            background: var(--pr-green);
+        }
+
+    .status-waiting {
+        color: #e65100;
+    }
+
+        .status-waiting .dot {
+            background: #f57c00;
+        }
+
+    .status-offline {
+        color: var(--pr-red);
+    }
+
+        .status-offline .dot {
+            background: var(--pr-red);
+        }
+
+    .dash-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+
+        .dash-btn i {
+            font-size: 11px;
+        }
+
+        .dash-btn.edit {
+            background: var(--pr-paleblue);
+            color: var(--pr-blue);
+            border: 1px solid rgba(21,101,192,0.1);
+        }
+
+            .dash-btn.edit:hover {
+                background: var(--pr-blue);
+                color: #fff;
+                border-color: var(--pr-blue);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(21,101,192,0.25);
+            }
+
+        .dash-btn.view {
+            background: #f3e8ff;
+            color: #7c3aed;
+            border: 1px solid rgba(124,58,237,0.1);
+        }
+
+            .dash-btn.view:hover {
+                background: #7c3aed;
+                color: #fff;
+                border-color: #7c3aed;
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(124,58,237,0.25);
+            }
+
+        .dash-btn.del {
+            background: var(--pr-lightred);
+            color: var(--pr-red);
+            border: 1px solid rgba(198,40,40,0.1);
+        }
+
+            .dash-btn.del:hover {
+                background: var(--pr-red);
+                color: #fff;
+                border-color: var(--pr-red);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(198,40,40,0.25);
+            }
+
+    .dash-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-table-wrap::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-table-wrap::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-table-wrap::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    #resTable th {
+        background: var(--pr-iceblue);
+        color: var(--pr-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    #resTable td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    #resTable tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        #resTable tbody tr:hover td {
+            background: var(--pr-iceblue);
+        }
+
+    @@media (max-width: 767.98px) {
+        .stat-value {
+            font-size: 1.15rem !important;
+        }
+
+        .stat-icon-box {
+            width: 34px !important;
+            height: 34px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .stat-card {
+            padding: 12px;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        #resTable td {
+            padding: 10px 12px;
+        }
+
+        .d-flex.flex-wrap.gap-2 {
+            gap: 6px !important;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Clerk <span style="color:var(--pr-orange);">Dashboard</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-regular fa-calendar me-1"></i> @Model.SelectedDate.ToString("dddd, dd MMM yyyy")
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <form method="get" asp-controller="Clerk" asp-action="Dashboard" class="d-flex gap-2 align-items-center">
+                <div style="position:relative;">
+                    <input type="date" name="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                           class="form-control" style="height:40px;border-radius:30px;padding:6px 36px 6px 14px;font-size:13px;border:1.5px solid var(--pr-border);color-scheme:light;">
+                    <i class="fa-regular fa-calendar-check" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--pr-light);font-size:13px;pointer-events:none;"></i>
+                </div>
+                <button type="submit" class="btn btn-outline-secondary" style="height:40px;border-radius:30px;font-size:12px;padding:0 18px;white-space:nowrap;">
+                    <i class="fa-solid fa-filter me-1" style="font-size:10px;"></i> Filter
+                </button>
+            </form>
+            <a asp-action="Create" asp-controller="Reservations" class="btn btn-primary" style="font-size:13px;padding:8px 20px;white-space:nowrap;border-radius:30px;">
+                <i class="fa-solid fa-plus me-2"></i>New Reservation
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["AllocatedList"] != null)
+    {
+        <div class="d-flex align-items-start gap-3 mb-4" style="background:var(--pr-lightgreen);border:1.5px solid rgba(46,125,50,0.2);border-radius:10px;padding:14px 18px;">
+            <div style="width:32px;height:32px;background:var(--pr-green);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fa-solid fa-check" style="color:#fff;font-size:12px;"></i>
+            </div>
+            <div style="min-width:0;">
+                <div style="font-size:12px;font-weight:700;color:var(--pr-green);margin-bottom:2px;">Allocations Processed</div>
+                <div style="font-size:12px;color:var(--pr-text);line-height:1.5;">@Html.Raw(TempData["AllocatedList"].ToString())</div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-orange);">
+                <div class="stat-icon-box" style="background:var(--pr-lightorange);">
+                    <i class="fa-solid fa-coins" style="color:var(--pr-orange);font-size:15px;"></i>
+                </div>
+                <div class="stat-label">Revenue</div>
+                <div class="stat-value">Rs. @Model.TotalRevenue.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-blue);">
+                <div class="stat-icon-box" style="background:var(--pr-paleblue);">
+                    <i class="fa-solid fa-ticket" style="color:var(--pr-blue);font-size:15px;"></i>
+                </div>
+                <div class="stat-label">Bookings</div>
+                <div class="stat-value">@Model.TotalBookings</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-red);">
+                <div class="stat-icon-box" style="background:var(--pr-lightred);">
+                    <i class="fa-solid fa-ban" style="color:var(--pr-red);font-size:15px;"></i>
+                </div>
+                <div class="stat-label">Cancelled</div>
+                <div class="stat-value" style="color:var(--pr-red);">@Model.CancelledTickets</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #f57c00;">
+                <div class="stat-icon-box" style="background:#fff8e1;">
+                    <i class="fa-solid fa-hourglass-half" style="color:#f57c00;font-size:15px;"></i>
+                </div>
+                <div class="stat-label">Waiting</div>
+                <div class="stat-value" style="color:#e65100;">@Model.WaitingListCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="border-radius:12px;overflow:hidden;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;white-space:nowrap;">
+                <i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--pr-orange);"></i>Recent Reservations
+            </h6>
+            <span id="tableCount" style="font-size:11px;color:var(--pr-muted);font-weight:600;">
+                @(Model.RecentReservations != null ? Model.RecentReservations.Count : 0) record(s)
+            </span>
+        </div>
+
+        <div class="dash-table-wrap">
+            <table class="table mb-0" id="resTable" style="min-width:720px;">
+                <thead>
+                    <tr>
+                        <th style="padding-left:16px;">PNR</th>
+                        <th>PASSENGER</th>
+                        <th>TRAIN</th>
+                        <th class="d-none d-lg-table-cell">ROUTE</th>
+                        <th class="d-none d-md-table-cell">TIME</th>
+                        <th>SEAT</th>
+                        <th>STATUS</th>
+                        <th class="text-end" style="padding-right:16px;">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentReservations != null && Model.RecentReservations.Any())
+                    {
+                        foreach (var res in Model.RecentReservations)
+                        {
+                            var departureDateTime = res.JourneyDate.Date.Add(res.Train.DepartureTime);
+                            var activePassengers = res.Passengers?.Where(p => p.Status != "Cancelled").ToList() ?? new List<RailwaysProject.Models.Passenger>();
+                            var seatList = activePassengers
+                            .Where(p => !string.IsNullOrEmpty(p.SeatNo) && !string.Equals(p.Status, "Waiting", StringComparison.OrdinalIgnoreCase))
+                            .Select(p => p.SeatNo)
+                            .OrderBy(s => { int n; return int.TryParse(s, out n) ? n : 0; })
+                            .ToList();
+                            string seatRange = seatList.Any() ? $"{seatList.First()} - {seatList.Last()}" : "-";
+                            var allWaiting = res.Passengers != null && res.Passengers.All(p => string.Equals(p.Status, "Waiting", StringComparison.OrdinalIgnoreCase));
+                            var status = res.Status?.Trim();
+
+                            <tr>
+                                <td style="padding-left:16px;">
+                                    <span class="fw-bold" style="font-family:monospace;font-size:13px;color:var(--pr-navy);">@res.PNR</span>
+                                </td>
+                                <td>
+                                    <span class="role-badge role-clerk">
+                                        <i class="fa-solid fa-user me-1" style="font-size:9px;"></i>@activePassengers.Count Person(s)
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-truncate" style="font-size:13px;color:var(--pr-text);max-width:140px;">@res.Train.TrainName</div>
+                                    <div style="font-size:11px;color:var(--pr-light);">@res.Train.TrainNo</div>
+                                </td>
+                                <td class="d-none d-lg-table-cell">
+                                    <div style="font-size:12px;color:var(--pr-text);white-space:nowrap;">
+                                        @res.Train.RouteFrom <i class="fa-solid fa-arrow-right mx-1" style="font-size:8px;color:var(--pr-light);"></i> @res.Train.RouteTo
+                                    </div>
+                                </td>
+                                <td class="d-none d-md-table-cell">
+                                    <span style="font-family:monospace;font-size:13px;color:var(--pr-text);">@departureDateTime.ToString("HH:mm")</span>
+                                </td>
+                                <td>
+                                    <span style="font-family:monospace;font-size:13px;color:var(--pr-text);">@(allWaiting ? "-" : seatRange)</span>
+                                </td>
+                                <td>
+                                    @if (string.Equals(status, "Confirmed", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="status-dot status-active"><span class="dot"></span>Confirmed</span>
+                                    }
+                                    else if (string.Equals(status, "Waiting", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="status-dot status-waiting"><span class="dot"></span>Waiting</span>
+                                    }
+                                    else if (string.Equals(status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="status-dot status-offline"><span class="dot"></span>Cancelled</span>
+                                    }
+                                    else
+                                    {
+                                        <span style="font-size:12px;color:var(--pr-muted);font-weight:600;">@res.Status</span>
+                                    }
+                                </td>
+                                <td class="text-end" style="padding-right:16px;">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-action="Edit" asp-controller="Reservations" asp-route-id="@res.ReservationId"
+                                           class="dash-btn edit" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a asp-action="PNRDetails" asp-controller="Reservations" asp-route-pnr="@res.PNR"
+                                           class="dash-btn view" title="View">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        @if (departureDateTime > DateTime.Now)
+                                        {
+                                            <a asp-action="Delete"
+                                               asp-route-id="@res.ReservationId"
+                                               class="dash-btn del">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8">
+                                <div class="text-center py-5">
+                                    <i class="fa-solid fa-inbox" style="font-size:32px;color:var(--pr-light);"></i>
+                                    <p class="mt-2 mb-0" style="color:var(--pr-muted);font-size:13px;">No reservations found for this date</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

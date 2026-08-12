@@ -1,0 +1,375 @@
+﻿@model RailwaysProject.Models.User
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Account";
+}
+
+
+<style>
+    .dash-info-panel {
+        background: var(--pr-card);
+        border: 1px solid var(--pr-border);
+        border-top: 3px solid var(--pr-blue);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dash-info-panel::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 180px;
+            height: 180px;
+            background: var(--pr-paleblue);
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+
+        .dash-info-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: -40px;
+            width: 120px;
+            height: 120px;
+            background: var(--pr-iceblue);
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+
+    .dash-form-card {
+        background: var(--pr-card);
+        border: 1px solid var(--pr-border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+    }
+
+    @@media (max-width: 991.98px) {
+        .dash-form-card {
+            padding: 20px;
+        }
+    }
+
+    .dash-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--pr-muted);
+        margin-bottom: 6px;
+    }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i {
+            color: var(--pr-blue);
+        }
+
+    .dash-input {
+        background: var(--pr-iceblue) !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 46px;
+        border-radius: var(--radius) !important;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-blue) !important;
+            box-shadow: 0 0 0 3px rgba(21,101,192,0.08) !important;
+            background: #fff !important;
+        }
+
+    .dash-status-group {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .dash-status-opt {
+        flex: 1;
+        min-width: 120px;
+        cursor: pointer;
+    }
+
+        .dash-status-opt input {
+            display: none;
+        }
+
+    .dash-status-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border: 1.5px solid var(--pr-border);
+        border-radius: var(--radius);
+        background: var(--pr-iceblue);
+        transition: all 0.2s;
+    }
+
+        .dash-status-box i {
+            font-size: 16px;
+            color: var(--pr-light);
+            transition: color 0.2s;
+        }
+
+        .dash-status-box span {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--pr-muted);
+            transition: color 0.2s;
+        }
+
+    .dash-status-opt.active .dash-status-box {
+        border-color: var(--pr-blue);
+        background: var(--pr-paleblue);
+    }
+
+        .dash-status-opt.active .dash-status-box i {
+            color: var(--pr-blue);
+        }
+
+        .dash-status-opt.active .dash-status-box span {
+            color: var(--pr-blue);
+            font-weight: 600;
+        }
+
+    @@media (max-width: 400px) {
+        .dash-status-group {
+            flex-direction: column;
+        }
+
+        .dash-status-opt {
+            min-width: 0;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Edit <span style="color:var(--pr-orange);">Account</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-solid fa-pen-to-square me-1"></i> Modify user details and access settings
+            </p>
+        </div>
+        <a asp-action="Dashboard" class="btn btn-outline-secondary" style="font-size:13px;padding:7px 16px;white-space:nowrap;">
+            <i class="fa-solid fa-arrow-left me-2" style="font-size:11px;"></i>Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" style="border-radius:var(--radius);font-size:13px;padding:10px 16px;border:none;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>@TempData["Err"]</span>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="dash-info-panel">
+                <div style="width:52px;height:52px;background:var(--pr-paleblue);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;border:1px solid rgba(21,101,192,0.12);position:relative;z-index:1;">
+                    <i class="fa-solid fa-user-pen" style="font-size:22px;color:var(--pr-blue);"></i>
+                </div>
+                <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--pr-navy);margin-bottom:10px;line-height:1.3;position:relative;z-index:1;">
+                    Account<br>Modification
+                </h2>
+                <p style="color:var(--pr-muted);font-size:13px;line-height:1.7;margin-bottom:24px;position:relative;z-index:1;">
+                    Update credentials, change roles, or adjust access status. Changes take effect immediately across the railway management system.
+                </p>
+
+                <div style="border-top:1px solid var(--pr-border);padding-top:20px;position:relative;z-index:1;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:32px;height:32px;background:var(--pr-paleblue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(21,101,192,0.1);">
+                            <i class="fa-solid fa-check" style="font-size:12px;color:var(--pr-blue);"></i>
+                        </div>
+                        <span style="font-size:13px;color:var(--pr-text);">Instant Role Update</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:32px;height:32px;background:var(--pr-paleblue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(21,101,192,0.1);">
+                            <i class="fa-solid fa-lock" style="font-size:12px;color:var(--pr-blue);"></i>
+                        </div>
+                        <span style="font-size:13px;color:var(--pr-text);">Optional Password Reset</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:32px;height:32px;background:var(--pr-paleblue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(21,101,192,0.1);">
+                            <i class="fa-solid fa-clock-rotate-left" style="font-size:12px;color:var(--pr-blue);"></i>
+                        </div>
+                        <span style="font-size:13px;color:var(--pr-text);">Change Audit Trail</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="dash-form-card">
+                <div class="d-lg-none text-center mb-4 pb-3" style="border-bottom:1px solid var(--pr-border);">
+                    <div style="width:44px;height:44px;background:var(--pr-paleblue);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;border:1px solid rgba(21,101,192,0.12);">
+                        <i class="fa-solid fa-user-pen" style="font-size:18px;color:var(--pr-blue);"></i>
+                    </div>
+                    <h5 class="mb-0" style="font-family:'Playfair Display',serif;color:var(--pr-navy);">Edit Account</h5>
+                </div>
+
+                <h5 class="mb-4 d-none d-lg-block fw-bold" style="font-family:'Playfair Display',serif;color:var(--pr-navy);font-size:16px;">
+                    User Details
+                </h5>
+
+                <form method="post">
+                    <input type="hidden" asp-for="UserId" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="dash-label">Full Name <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-user"></i>
+                                <input type="text" asp-for="Name" class="form-control dash-input" placeholder="e.g. Ali Ahmed" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="dash-label">Assign Role <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <select asp-for="Role" class="form-select dash-input" required>
+                                    <option value="Admin">Administrator</option>
+                                    <option value="Clerk">System Clerk</option>
+                                    <option value="Passenger">Passenger</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="dash-label">Email Address <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" asp-for="Email" class="form-control dash-input" placeholder="ali@railways.gov.pk" required readonly style="opacity:0.6;cursor:not-allowed;">
+                                <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--pr-light);display:flex;align-items:center;gap:4px;pointer-events:none;">
+                                    <i class="fa-solid fa-lock" style="font-size:9px;"></i> Locked
+                                </span>
+                            </div>
+                            <span style="font-size:10px;color:var(--pr-light);margin-top:4px;display:block;">* Email address cannot be modified</span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="dash-label">Password <span style="color:var(--pr-muted);font-weight:400;text-transform:none;letter-spacing:0;">(leave blank to keep current)</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" asp-for="Password" id="pwInput" class="form-control dash-input" placeholder="Enter new password or leave blank" oninput="checkPw(this.value)">
+                                <button type="button" onclick="togglePw()" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--pr-light);cursor:pointer;padding:4px;">
+                                    <i class="fa-solid fa-eye" id="pwIcon" style="font-size:13px;"></i>
+                                </button>
+                            </div>
+                            <div style="display:flex;gap:4px;margin-top:8px;">
+                                <div style="flex:1;height:3px;border-radius:2px;background:var(--pr-border);overflow:hidden;"><div id="pw1" style="height:100%;width:0;transition:all 0.25s;border-radius:2px;"></div></div>
+                                <div style="flex:1;height:3px;border-radius:2px;background:var(--pr-border);overflow:hidden;"><div id="pw2" style="height:100%;width:0;transition:all 0.25s;border-radius:2px;"></div></div>
+                                <div style="flex:1;height:3px;border-radius:2px;background:var(--pr-border);overflow:hidden;"><div id="pw3" style="height:100%;width:0;transition:all 0.25s;border-radius:2px;"></div></div>
+                                <div style="flex:1;height:3px;border-radius:2px;background:var(--pr-border);overflow:hidden;"><div id="pw4" style="height:100%;width:0;transition:all 0.25s;border-radius:2px;"></div></div>
+                            </div>
+                            <span id="pwText" style="font-size:10px;margin-top:4px;display:block;height:14px;"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="dash-label">Account Status</label>
+                            <div class="dash-status-group">
+                                <label class="dash-status-opt @(Model.IsActive ? "active" : "")">
+                                    <input type="radio" asp-for="IsActive" value="true">
+                                    <div class="dash-status-box">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span>Active</span>
+                                    </div>
+                                </label>
+                                <label class="dash-status-opt @(!Model.IsActive ? "active" : "")">
+                                    <input type="radio" asp-for="IsActive" value="false">
+                                    <div class="dash-status-box">
+                                        <i class="fa-solid fa-circle-pause"></i>
+                                        <span>Inactive</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-4 d-flex flex-wrap gap-2">
+                            <a asp-action="Dashboard" class="btn btn-outline-secondary" style="padding:12px 24px;font-size:14px;">
+                                <i class="fa-solid fa-xmark me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary" style="padding:12px 24px;font-size:14px;letter-spacing:0.3px;">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Update Account
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePw() {
+        var inp = document.getElementById('pwInput');
+        var ico = document.getElementById('pwIcon');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            ico.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            inp.type = 'password';
+            ico.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    function checkPw(v) {
+        var s = 0;
+        if (v.length >= 6) s++;
+        if (v.length >= 10) s++;
+        if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+        if (/[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v)) s++;
+        var colors = ['#c62828', '#f57c00', '#1565c0', '#2e7d32'];
+        var labels = ['Weak', 'Fair', 'Good', 'Strong'];
+        var textColors = ['var(--pr-red)', 'var(--pr-orange)', 'var(--pr-blue)', 'var(--pr-green)'];
+        for (var i = 1; i <= 4; i++) {
+            var bar = document.getElementById('pw' + i);
+            bar.style.width = i <= s ? '100%' : '0%';
+            bar.style.backgroundColor = s > 0 ? colors[s - 1] : 'transparent';
+        }
+        var txt = document.getElementById('pwText');
+        if (v.length === 0) { txt.textContent = ''; txt.style.color = 'transparent'; }
+        else { txt.textContent = labels[s - 1] || 'Too short'; txt.style.color = textColors[s - 1] || 'var(--pr-red)'; }
+    }
+
+    document.querySelectorAll('.dash-status-opt input').forEach(function(r) {
+        r.addEventListener('change', function() {
+            document.querySelectorAll('.dash-status-opt').forEach(function(o) { o.classList.remove('active'); });
+            if (this.checked) this.closest('.dash-status-opt').classList.add('active');
+        });
+    });
+</script>

@@ -1,0 +1,1166 @@
+﻿@model RailwaysProject.Models.Reservation
+
+@{
+    Layout = "_PassengerLayout";
+    ViewData["Title"] = "Secure Checkout";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    .full-screen-wrapper {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background: linear-gradient(160deg, var(--pr-iceblue) 0%, #f0f4f8 40%, #faf8f5 100%);
+    }
+
+    .checkout-card {
+        background: var(--pr-card);
+        border: 1.5px solid var(--pr-border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+        overflow: hidden;
+        position: relative;
+        width: 100%;
+        max-width: 1100px;
+        display: flex;
+        flex-direction: row;
+    }
+
+        .checkout-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pr-orange), var(--pr-blue), var(--pr-orange));
+            background-size: 200% 100%;
+            animation: shimmer-bar 4s ease-in-out infinite;
+            z-index: 10;
+        }
+
+    @@keyframes shimmer-bar {
+        0%, 100% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+    }
+
+    .order-summary {
+        background: var(--pr-iceblue);
+        border-right: 1.5px solid var(--pr-border);
+        padding: 0;
+        width: 36%;
+        min-width: 300px;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+        .order-summary::-webkit-scrollbar,
+        .payment-form-container::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .order-summary::-webkit-scrollbar-thumb,
+        .payment-form-container::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    .summary-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 22px;
+        border-bottom: 1.5px solid var(--pr-border);
+        background: #fff;
+    }
+
+    .summary-header-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        background: var(--pr-lightorange);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .summary-header-icon i {
+            color: var(--pr-orange) !important;
+            font-size: 14px;
+        }
+
+    .summary-header-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--pr-navy) !important;
+        margin: 0;
+    }
+
+    .summary-body {
+        padding: 20px 22px;
+        flex: 1;
+    }
+
+    .summary-row {
+        margin-bottom: 16px;
+    }
+
+    .summary-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--pr-light) !important;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--pr-navy) !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .summary-value i {
+            color: var(--pr-light) !important;
+            font-size: 12px;
+        }
+
+        .summary-value .badge-custom {
+            margin-left: auto;
+            font-size: 0.6rem;
+            font-weight: 700;
+            background: var(--pr-paleblue);
+            color: var(--pr-blue) !important;
+            padding: 3px 8px;
+            border-radius: 5px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(21,101,192,0.12);
+        }
+
+    .pnr-highlight {
+        font-family: monospace;
+        font-size: 1.05rem;
+        letter-spacing: 1.5px;
+        color: var(--pr-blue) !important;
+        font-weight: 700;
+        padding: 6px 14px;
+        background: #fff;
+        border-radius: 7px;
+        border: 1.5px solid rgba(21,101,192,0.15);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .pnr-highlight i {
+            color: var(--pr-orange) !important;
+            font-size: 13px;
+        }
+
+    .route-visual {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin: 6px 0;
+    }
+
+    .station-dot {
+        width: 10px;
+        height: 10px;
+        background: var(--pr-blue);
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px rgba(21,101,192,0.2);
+        flex-shrink: 0;
+    }
+
+    .station-dot-end {
+        width: 10px;
+        height: 10px;
+        background: var(--pr-green);
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px rgba(46,125,50,0.2);
+        flex-shrink: 0;
+    }
+
+    .route-line {
+        flex: 1;
+        height: 2px;
+        min-width: 20px;
+        background: var(--pr-border);
+    }
+
+    .route-station {
+        font-size: 0.85rem;
+        color: var(--pr-navy) !important;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 0 6px;
+    }
+
+    .route-train-icon {
+        font-size: 10px;
+        color: var(--pr-light) !important;
+        flex-shrink: 0;
+    }
+
+    .summary-meta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .summary-meta-item {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 9px;
+        padding: 10px 12px;
+    }
+
+    .total-price-section {
+        margin-top: auto;
+        padding: 18px 22px;
+        border-top: 1.5px dashed var(--pr-border);
+        background: #fff;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .price-row-label {
+        font-size: 0.75rem;
+        color: var(--pr-muted) !important;
+    }
+
+    .price-row-value {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--pr-text) !important;
+    }
+
+    .price-total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 10px;
+        border-top: 1.5px solid var(--pr-border);
+        margin-top: 8px;
+    }
+
+    .price-total-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--pr-navy) !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .price-total-amount {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: var(--pr-orange) !important;
+        line-height: 1;
+    }
+
+    .price-currency {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--pr-muted) !important;
+        margin-right: 2px;
+    }
+
+    .payment-form-container {
+        padding: 28px 30px;
+        width: 64%;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .payment-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--pr-navy) !important;
+        margin-bottom: 4px;
+    }
+
+    .payment-subtitle {
+        font-size: 0.75rem;
+        color: var(--pr-muted) !important;
+        margin-bottom: 22px;
+    }
+
+    .method-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .method-option {
+        position: relative;
+        cursor: pointer;
+        user-select: none;
+    }
+
+        .method-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+    .method-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: #fff;
+        border: 1.5px solid var(--pr-border);
+        border-radius: var(--radius);
+        transition: all 0.25s;
+    }
+
+        .method-card:hover {
+            border-color: var(--pr-blue);
+            background: var(--pr-paleblue);
+        }
+
+    .method-option input:checked + .method-card {
+        border-color: var(--pr-orange);
+        background: var(--pr-lightorange);
+        box-shadow: 0 0 0 3px rgba(245,124,0,0.1);
+    }
+
+    .method-icon {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        background: var(--pr-iceblue);
+        color: var(--pr-blue) !important;
+        transition: all 0.25s;
+    }
+
+    .method-option input:checked + .method-card .method-icon {
+        background: var(--pr-orange);
+        color: #fff !important;
+        box-shadow: 0 3px 10px rgba(245,124,0,0.3);
+    }
+
+    .method-text {
+        min-width: 0;
+    }
+
+    .method-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--pr-navy) !important;
+        line-height: 1.2;
+    }
+
+    .method-sub {
+        font-size: 0.7rem;
+        color: var(--pr-muted) !important;
+    }
+
+    .method-check {
+        margin-left: auto;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--pr-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s;
+        flex-shrink: 0;
+    }
+
+        .method-check i {
+            font-size: 9px;
+            color: #fff !important;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+    .method-option input:checked + .method-card .method-check {
+        background: var(--pr-orange);
+        border-color: var(--pr-orange);
+    }
+
+        .method-option input:checked + .method-card .method-check i {
+            opacity: 1;
+        }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--pr-navy) !important;
+        margin-bottom: 6px;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i:first-child {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light) !important;
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i:first-child {
+            color: var(--pr-orange) !important;
+        }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: var(--radius) !important;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        width: 100%;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 3px rgba(245,108,2,0.1) !important;
+            outline: none !important;
+        }
+
+    .dash-input-plain {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding: 0 14px !important;
+        height: 44px;
+        border-radius: var(--radius) !important;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        width: 100%;
+    }
+
+        .dash-input-plain::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input-plain:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 3px rgba(245,108,2,0.1) !important;
+            outline: none !important;
+        }
+
+    .info-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: var(--radius);
+        background: var(--pr-paleblue);
+        border: 1px solid rgba(21,101,192,0.12);
+        margin-bottom: 16px;
+    }
+
+        .info-box i {
+            color: var(--pr-blue) !important;
+            font-size: 14px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .info-box span {
+            font-size: 0.78rem;
+            color: var(--pr-text) !important;
+            line-height: 1.5;
+        }
+
+    .btn-pay {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff !important;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 0 24px;
+        height: 48px;
+        width: 100%;
+        white-space: nowrap;
+        transition: all 0.25s;
+        box-shadow: 0 4px 16px rgba(245,124,0,0.3);
+        margin-top: 8px;
+    }
+
+        .btn-pay:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(245,124,0,0.45);
+            color: #fff !important;
+        }
+
+        .btn-pay:active:not(:disabled) {
+            transform: translateY(0) scale(0.98);
+            filter: brightness(0.9);
+        }
+
+        .btn-pay:disabled {
+            background: #b0b8c4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+    .ssl-note {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 0.7rem;
+        color: var(--pr-light) !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+    }
+
+        .ssl-note i {
+            color: var(--pr-green) !important;
+        }
+
+    .cancel-link {
+        text-align: center;
+        margin-top: auto;
+        padding-top: 14px;
+    }
+
+        .cancel-link a {
+            color: var(--pr-muted) !important;
+            text-decoration: none !important;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .cancel-link a:hover {
+                color: var(--pr-orange) !important;
+            }
+
+    @@media (max-width: 991.98px) {
+        .full-screen-wrapper {
+            padding: 16px 12px;
+            min-height: auto;
+        }
+
+        .checkout-card {
+            flex-direction: column;
+            max-height: none;
+        }
+
+        .order-summary {
+            width: 100%;
+            min-width: 0;
+            border-right: none;
+            border-bottom: 1.5px solid var(--pr-border);
+            flex: 0 0 auto;
+        }
+
+        .summary-body {
+            padding: 16px;
+        }
+
+        .total-price-section {
+            padding: 14px 16px;
+        }
+
+        .price-total-amount {
+            font-size: 1.4rem;
+        }
+
+        .payment-form-container {
+            width: 100%;
+            padding: 20px;
+        }
+
+        .method-selector {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .full-screen-wrapper {
+            padding: 12px 8px;
+        }
+
+        .summary-header {
+            padding: 12px 16px;
+        }
+
+        .summary-body {
+            padding: 14px 16px;
+        }
+
+        .total-price-section {
+            padding: 12px 16px;
+        }
+
+        .payment-form-container {
+            padding: 16px;
+        }
+
+        .payment-title {
+            font-size: 1.1rem;
+        }
+
+        .method-card {
+            padding: 12px;
+            gap: 10px;
+        }
+
+        .method-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            font-size: 14px;
+        }
+
+        .method-title {
+            font-size: 0.8rem;
+        }
+
+        .method-sub {
+            font-size: 0.65rem;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .summary-header {
+            padding: 10px 14px;
+            gap: 8px;
+        }
+
+        .summary-header-icon {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            font-size: 12px;
+        }
+
+        .summary-header-title {
+            font-size: 13px;
+        }
+
+        .summary-body {
+            padding: 12px 14px;
+        }
+
+        .summary-row {
+            margin-bottom: 12px;
+        }
+
+        .summary-meta-grid {
+            gap: 8px;
+        }
+
+        .summary-meta-item {
+            padding: 8px 10px;
+        }
+
+        .total-price-section {
+            padding: 10px 14px;
+        }
+
+        .price-total-amount {
+            font-size: 1.3rem;
+        }
+
+        .payment-form-container {
+            padding: 14px;
+        }
+
+        .payment-title {
+            font-size: 1rem;
+        }
+
+        .method-selector {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .method-card {
+            padding: 11px 13px;
+        }
+
+        .method-icon {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .method-title {
+            font-size: 0.78rem;
+        }
+
+        .method-check {
+            width: 18px;
+            height: 18px;
+        }
+
+        .form-label-custom {
+            font-size: 0.7rem;
+        }
+
+        .dash-input, .dash-input-plain {
+            height: 42px;
+            font-size: 0.85rem;
+        }
+
+        .btn-pay {
+            height: 44px;
+            font-size: 0.8rem;
+        }
+    }
+
+    @@media (max-width: 399.98px) {
+        .summary-header {
+            padding: 8px 12px;
+        }
+
+        .summary-header-icon {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            font-size: 11px;
+            border-radius: 7px;
+        }
+
+        .summary-header-title {
+            font-size: 12px;
+        }
+
+        .summary-body {
+            padding: 10px 12px;
+        }
+
+        .pnr-highlight {
+            font-size: 0.9rem;
+            padding: 5px 10px;
+        }
+
+        .route-station {
+            font-size: 0.75rem;
+        }
+
+        .station-dot, .station-dot-end {
+            width: 8px;
+            height: 8px;
+        }
+
+        .route-line {
+            min-width: 14px;
+        }
+
+        .summary-meta-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .total-price-section {
+            padding: 8px 12px;
+        }
+
+        .price-total-amount {
+            font-size: 1.15rem;
+        }
+
+        .price-total-label {
+            font-size: 0.7rem;
+        }
+
+        .price-row-label {
+            font-size: 0.7rem;
+        }
+
+        .price-row-value {
+            font-size: 0.75rem;
+        }
+
+        .payment-form-container {
+            padding: 12px;
+        }
+
+        .payment-title {
+            font-size: 0.95rem;
+        }
+
+        .payment-subtitle {
+            font-size: 0.7rem;
+            margin-bottom: 16px;
+        }
+
+        .method-card {
+            padding: 10px 12px;
+            gap: 8px;
+        }
+
+        .method-icon {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            font-size: 12px;
+        }
+
+        .method-title {
+            font-size: 0.75rem;
+        }
+
+        .method-sub {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .dash-input, .dash-input-plain {
+            height: 40px;
+            font-size: 0.82rem;
+            padding-left: 36px !important;
+        }
+
+        .dash-input-wrap > i:first-child {
+            left: 12px;
+            font-size: 12px;
+        }
+
+        .btn-pay {
+            height: 42px;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .info-box {
+            padding: 10px 12px;
+        }
+
+            .info-box span {
+                font-size: 0.72rem;
+            }
+    }
+</style>
+
+<div class="full-screen-wrapper">
+    <div class="checkout-card animate-fade-in">
+
+        <div class="order-summary">
+            <div class="summary-header">
+                <div class="summary-header-icon">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <h5 class="summary-header-title">Order Summary</h5>
+            </div>
+
+            <div class="summary-body">
+                <div class="summary-row">
+                    <div class="summary-label">Reservation PNR</div>
+                    <div class="pnr-highlight">
+                        <i class="fa-solid fa-ticket"></i> @Model.PNR
+                    </div>
+                </div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Train</div>
+                    <div class="summary-value">
+                        @(Model.Train?.TrainName ?? "N/A")
+                        <span class="badge-custom">@(Model.Train?.TrainNo)</span>
+                    </div>
+                </div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Route</div>
+                    <div class="route-visual">
+                        <div class="station-dot"></div>
+                        <div class="route-station">@(Model.Train?.RouteFrom)</div>
+                        <div class="route-line"></div>
+                        <i class="fa-solid fa-train route-train-icon"></i>
+                        <div class="route-line"></div>
+                        <div class="station-dot-end"></div>
+                        <div class="route-station">@(Model.Train?.RouteTo)</div>
+                    </div>
+                </div>
+
+                <div class="summary-meta-grid">
+                    <div class="summary-meta-item">
+                        <div class="summary-label">Journey Date</div>
+                        <div class="summary-value" style="font-size:0.85rem;">
+                            <i class="fa-regular fa-calendar"></i>
+                            @Model.JourneyDate.ToString("dd MMM yyyy")
+                        </div>
+                    </div>
+                    <div class="summary-meta-item">
+                        <div class="summary-label">Class</div>
+                        <div class="summary-value" style="font-size:0.85rem;">
+                            <i class="fa-solid fa-star"></i>
+                            @Model.ClasssType
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-row" style="margin-top:16px;">
+                    <div class="summary-label">Passengers</div>
+                    <div class="summary-value" style="font-size:0.85rem;">
+                        <i class="fa-solid fa-users"></i>
+                        @Model.Passengers.Count Passenger(s)
+                    </div>
+                </div>
+            </div>
+
+            <div class="total-price-section">
+                <div class="price-row">
+                    <span class="price-row-label">Base Fare</span>
+                    <span class="price-row-value">PKR @Model.TotalFare.ToString("N0")</span>
+                </div>
+                <div class="price-row">
+                    <span class="price-row-label">Tax & Fees</span>
+                    <span class="price-row-value" style="color:var(--pr-green) !important;">Included</span>
+                </div>
+                <div class="price-total-row">
+                    <span class="price-total-label">Total</span>
+                    <div>
+                        <span class="price-currency">PKR</span>
+                        <span class="price-total-amount">@Model.TotalFare.ToString("N0")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="payment-form-container">
+            <h4 class="payment-title">Secure Payment</h4>
+            <p class="payment-subtitle">
+                <i class="fa-solid fa-shield-halved me-1"></i> All transactions are encrypted and secure
+            </p>
+
+            <div class="method-selector">
+                <label class="method-option">
+                    <input type="radio" name="payMethod" value="Card" checked onchange="togglePaymentFields('Card')">
+                    <div class="method-card">
+                        <div class="method-icon">
+                            <i class="fa-solid fa-credit-card"></i>
+                        </div>
+                        <div class="method-text">
+                            <div class="method-title">Card</div>
+                            <div class="method-sub">Credit / Debit</div>
+                        </div>
+                        <div class="method-check"><i class="fa-solid fa-check"></i></div>
+                    </div>
+                </label>
+
+                <label class="method-option">
+                    <input type="radio" name="payMethod" value="JazzCash" onchange="togglePaymentFields('JazzCash')">
+                    <div class="method-card">
+                        <div class="method-icon">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <div class="method-text">
+                            <div class="method-title">JazzCash</div>
+                            <div class="method-sub">Mobile Wallet</div>
+                        </div>
+                        <div class="method-check"><i class="fa-solid fa-check"></i></div>
+                    </div>
+                </label>
+            </div>
+
+            <div id="cardFields">
+                <div class="form-group">
+                    <label class="form-label-custom">Card Number</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-credit-card"></i>
+                        <input type="text" class="dash-input" placeholder="0000  0000  0000  0000" maxlength="19" id="cardNumberInput">
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label-custom">Expiry</label>
+                        <input type="text" class="dash-input-plain" placeholder="MM/YY" maxlength="5" id="expiryInput">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-custom">CVV</label>
+                        <input type="password" class="dash-input-plain" placeholder="•••" maxlength="3" id="cvvInput">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label-custom">Cardholder Name</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" class="dash-input" placeholder="Name as shown on card" id="cardNameInput">
+                    </div>
+                </div>
+            </div>
+
+            <div id="jazzFields" style="display:none;">
+                <div class="form-group">
+                    <label class="form-label-custom">JazzCash Account / CNIC</label>
+                    <div class="dash-input-wrap">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="text" class="dash-input" placeholder="0300-XXXXXXX or CNIC Number">
+                    </div>
+                </div>
+                <div class="info-box">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>MPIN prompt will be sent to your registered mobile number. Please keep your phone nearby.</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="processPayment()" class="btn-pay" id="payBtn">
+                <i class="fa-solid fa-lock"></i> Pay & Confirm Booking
+            </button>
+
+            <div class="ssl-note">
+                <i class="fa-solid fa-shield-check"></i>
+                256-bit SSL Encrypted &middot; PCI DSS Compliant
+            </div>
+
+            <div class="cancel-link no-print">
+                <a asp-action="Index">
+                    <i class="fa-solid fa-arrow-left"></i> Cancel & Return to Dashboard
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<form id="paymentForm" asp-action="ConfirmPayment" method="post">
+    <input type="hidden" name="reservationId" value="@Model.ReservationId" />
+    <input type="hidden" name="paymentMethod" id="selectedPaymentMethod" value="Online" />
+</form>
+
+<script>
+    function togglePaymentFields(method) {
+        const cardFields = document.getElementById('cardFields');
+        const jazzFields = document.getElementById('jazzFields');
+        const hiddenMethodInput = document.getElementById('selectedPaymentMethod');
+
+        if (method === 'Card') {
+            cardFields.style.display = 'block';
+            jazzFields.style.display = 'none';
+            hiddenMethodInput.value = 'Card';
+        } else {
+            cardFields.style.display = 'none';
+            jazzFields.style.display = 'block';
+            hiddenMethodInput.value = 'JazzCash';
+        }
+    }
+
+    document.getElementById('cardNumberInput')?.addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g, '').substring(0, 16);
+        e.target.value = v.replace(/(.{4})/g, '$1  ').trim();
+    });
+
+    document.getElementById('expiryInput')?.addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g, '').substring(0, 4);
+        if (v.length >= 2) v = v.substring(0, 2) + '/' + v.substring(2);
+        e.target.value = v;
+    });
+
+    function processPayment() {
+        const btn = document.getElementById('payBtn');
+        const method = document.querySelector('input[name="payMethod"]:checked').value;
+
+        if (method === 'Card') {
+            const inputs = document.querySelectorAll('#cardFields input');
+            let valid = true;
+            inputs.forEach(input => {
+                if (input.value.trim() === '') valid = false;
+            });
+            if (!valid) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Missing Details',
+                    text: 'Please fill in all card details to continue.',
+                    confirmButtonColor: '#F57C00',
+                    background: '#fff',
+                    color: '#1a1a2e'
+                });
+                return;
+            }
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing...';
+
+        setTimeout(() => {
+            Swal.fire({
+                title: 'Verifying Transaction',
+                html: 'Connecting to payment gateway...<br><small style="color:#8e8e93;">Please do not close this window.</small>',
+                timer: 2500,
+                timerProgressBar: true,
+                confirmButtonColor: '#F57C00',
+                background: '#fff',
+                color: '#1a1a2e',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            }).then(() => {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Payment Successful!',
+                    text: 'Your ticket has been confirmed. Redirecting...',
+                    confirmButtonColor: '#F57C00',
+                    background: '#fff',
+                    color: '#1a1a2e'
+                }).then(() => {
+                    document.getElementById('paymentForm').submit();
+                });
+            });
+        }, 1500);
+    }
+</script>

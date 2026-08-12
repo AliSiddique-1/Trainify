@@ -1,0 +1,554 @@
+﻿@{
+    ViewData["Title"] = "Create Account - Trainify";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>Register | Trainify</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        pr: {
+                            navy: '#0b1a3e', darkblue: '#0f2557', blue: '#1565c0',
+                            lightblue: '#1976d2', midblue: '#42a5f5', paleblue: '#e3f2fd',
+                            iceblue: '#f5f9ff', orange: '#f57c00', darkorange: '#e65100',
+                            lightorange: '#fff3e0', green: '#2e7d32', lightgreen: '#e8f5e9',
+                            red: '#c62828', lightred: '#ffebee', gold: '#d4af37',
+                            gray: '#f4f6f9', border: '#dce3ed', text: '#333333',
+                            muted: '#6b7280', light: '#9ca3af', card: '#ffffff',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Roboto', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', 'Roboto', serif;
+        }
+
+        .input-clean {
+            border: 1.5px solid #e5e7eb;
+            background: #f9fafb;
+            transition: all 0.2s ease;
+            min-height: 48px;
+        }
+
+            .input-clean:focus {
+                border-color: #1565c0;
+                background: #ffffff;
+                box-shadow: 0 0 0 3px rgba(21,101,192,0.08);
+                outline: none;
+            }
+
+        .btn-orange {
+            background: #f57c00;
+            color: white;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            min-height: 48px;
+        }
+
+            .btn-orange:hover {
+                background: #e65100;
+                box-shadow: 0 6px 20px rgba(245,124,0,0.3);
+                transform: translateY(-1px);
+            }
+
+            .btn-orange:active {
+                transform: translateY(0);
+                box-shadow: 0 2px 8px rgba(245,124,0,0.2);
+            }
+
+        .tab-item {
+            color: #9ca3af;
+            font-weight: 500;
+            padding-bottom: 12px;
+            border-bottom: 2.5px solid transparent;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+            .tab-item.active {
+                color: #1565c0;
+                border-bottom-color: #1565c0;
+                font-weight: 600;
+            }
+
+        .social-btn {
+            border: 1.5px solid #e5e7eb;
+            background: #ffffff;
+            transition: all 0.2s ease;
+            min-height: 48px;
+        }
+
+            .social-btn:hover {
+                border-color: #1565c0;
+                background: #f5f9ff;
+                box-shadow: 0 2px 8px rgba(21,101,192,0.08);
+            }
+
+        .role-opt {
+            border: 1.5px solid #e5e7eb;
+            background: #f9fafb;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+            .role-opt:hover {
+                border-color: #42a5f5;
+                background: #f0f7ff;
+            }
+
+            .role-opt.selected {
+                border-color: #1565c0;
+                background: #eef4fc;
+                box-shadow: 0 0 0 3px rgba(21,101,192,0.06);
+            }
+
+                .role-opt.selected .role-dot {
+                    border-color: #1565c0;
+                    background: #1565c0;
+                }
+
+                    .role-opt.selected .role-dot i {
+                        opacity: 1;
+                    }
+
+        .scroll-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .scroll-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scroll-panel::-webkit-scrollbar-thumb {
+            background: #dce3ed;
+            border-radius: 4px;
+        }
+
+        @@keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .anim-up {
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        .anim-fade {
+            animation: fadeIn 0.8s ease 0.3s forwards;
+            opacity: 0;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .str-seg {
+            transition: background-color 0.25s ease;
+        }
+
+        .trust-badge {
+            transition: all 0.2s ease;
+        }
+
+            .trust-badge:hover {
+                transform: translateY(-2px);
+            }
+
+        .bg-image-cover {
+            background-size: cover !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+        }
+
+        @@media (max-width: 639px) {
+            .input-clean {
+                padding-top: 0.8rem;
+                padding-bottom: 0.8rem;
+                font-size: 16px; 
+            }
+
+            .btn-orange {
+                padding-top: 0.85rem;
+                padding-bottom: 0.85rem;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body class="text-pr-text selection:bg-pr-blue selection:text-white">
+    <div class="main-wrapper w-full h-[100dvh] flex flex-col md:flex-row overflow-hidden relative z-10">
+        <div class="left-panel w-full md:w-[440px] lg:w-[480px] xl:w-[520px] 2xl:w-[560px] flex-shrink-0 bg-white flex flex-col justify-between px-5 py-5 sm:px-8 sm:py-6 md:px-10 lg:px-12 pt-6 pb-4 anim-up h-full overflow-y-auto scroll-panel">
+            <div class="flex-shrink-0">
+                <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2.5 no-underline">
+                    <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-md flex-shrink-0 border border-gray-100">
+                        <i class="fa-solid fa-train text-xl" style="color:orangered"></i>
+                    </div>
+                    <div>
+                        <div class="brand-name font-bold leading-none text-2xl" style="color: black;">
+                            Train<span style="color:orangered">ify</span>
+                        </div>
+                        <div class="text-pr-blue tracking-wider uppercase font-medium leading-tight text-[8px]">
+                            E-Ticketing Portal
+                        </div>
+                    </div>
+                </a>
+                <p class="text-pr-light ml-[52px] mt-1 text-xs">
+                    Connecting Journeys, Building Futures.
+                </p>
+            </div>
+
+            <div class="form-section my-4 flex-1 flex flex-col justify-center">
+                <div class="flex gap-8 mb-6 border-b border-gray-100">
+                    <a href="/Auth/Login" class="tab-item text-sm">Login</a>
+                    <a href="/Auth/Register" class="tab-item active text-sm">Register</a>
+                </div>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="bg-pr-lightgreen border border-green-200 rounded-xl p-3 mb-4 flex items-center gap-2.5">
+                        <i class="fa-solid fa-check-circle text-pr-green text-sm flex-shrink-0"></i>
+                        <span class="text-green-800 text-xs">@TempData["Success"]</span>
+                    </div>
+                }
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="bg-pr-lightred border border-red-200 rounded-xl p-3 mb-4 flex items-start gap-2.5">
+                        <i class="fa-solid fa-triangle-exclamation text-pr-red text-sm mt-0.5 flex-shrink-0"></i>
+                        <div class="text-red-700 text-xs">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <p>@error.ErrorMessage</p>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <form action="/Auth/Register" method="post" id="regForm" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold text-pr-muted uppercase tracking-wider mb-2 text-[11px]">Username <span class="text-pr-red">*</span></label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-pr-light text-sm"></i>
+                                <input type="text" name="Name" required autocomplete="username"
+                                       class="input-clean w-full pl-11 pr-4 py-3 rounded-xl placeholder-pr-light text-sm"
+                                       placeholder="Enter username">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-pr-muted uppercase tracking-wider mb-2 text-[11px]">Email <span class="text-pr-red">*</span></label>
+                            <div class="relative">
+                                <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-pr-light text-sm"></i>
+                                <input type="email" name="Email" required autocomplete="email"
+                                       class="input-clean w-full pl-11 pr-4 py-3 rounded-xl placeholder-pr-light text-sm"
+                                       placeholder="you@example.com">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold text-pr-muted uppercase tracking-wider mb-2 text-[11px]">Password <span class="text-pr-red">*</span></label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-pr-light text-sm"></i>
+                                <input type="password" name="Password" id="pw" required
+                                       autocomplete="new-password"
+                                       class="input-clean w-full pl-11 pr-11 py-3 rounded-xl placeholder-pr-light text-sm"
+                                       placeholder="Create password"
+                                       oninput="chkStr(this.value)">
+                                <button type="button" onclick="togPw('pw',this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-pr-light hover:text-pr-blue transition-colors p-1" aria-label="Toggle password visibility">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="flex gap-1 mt-1.5">
+                                <div class="h-[2.5px] flex-1 rounded-full bg-gray-200 overflow-hidden"><div id="s1" class="h-full w-0 str-seg rounded-full"></div></div>
+                                <div class="h-[2.5px] flex-1 rounded-full bg-gray-200 overflow-hidden"><div id="s2" class="h-full w-0 str-seg rounded-full"></div></div>
+                                <div class="h-[2.5px] flex-1 rounded-full bg-gray-200 overflow-hidden"><div id="s3" class="h-full w-0 str-seg rounded-full"></div></div>
+                                <div class="h-[2.5px] flex-1 rounded-full bg-gray-200 overflow-hidden"><div id="s4" class="h-full w-0 str-seg rounded-full"></div></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-pr-muted uppercase tracking-wider mb-2 text-[11px]">Confirm Password <span class="text-pr-red">*</span></label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-pr-light text-sm"></i>
+                                <input type="password" id="cpw" required
+                                       autocomplete="new-password"
+                                       class="input-clean w-full pl-11 pr-11 py-3 rounded-xl placeholder-pr-light text-sm"
+                                       placeholder="Re-enter password"
+                                       oninput="chkMatch()">
+                                <button type="button" onclick="togPw('cpw',this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-pr-light hover:text-pr-blue transition-colors p-1" aria-label="Toggle password visibility">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                            </div>
+                            <span id="mtxt" class="text-[9px] mt-1.5 block h-3"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-pr-muted uppercase tracking-wider mb-2 text-[11px]">System Role <span class="text-pr-red">*</span></label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="role-opt rounded-xl p-2.5 flex items-center gap-2.5" onclick="pickRole(this)">
+                                <div class="role-dot w-4 h-4 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0 transition-all">
+                                    <i class="fa-solid fa-check text-white text-[6px] opacity-0 transition-opacity"></i>
+                                </div>
+                                <div class="w-8 h-8 bg-pr-paleblue rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-headset text-pr-blue text-[11px]"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[12px] font-semibold text-pr-text block leading-tight">Clerk</span>
+                                    <span class="text-[9px] text-pr-light truncate block">Manage bookings</span>
+                                </div>
+                                <input type="radio" name="Role" value="Clerk" class="hidden" required>
+                            </label>
+
+                            <label class="role-opt rounded-xl p-2.5 flex items-center gap-2.5" onclick="pickRole(this)">
+                                <div class="role-dot w-4 h-4 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0 transition-all">
+                                    <i class="fa-solid fa-check text-white text-[6px] opacity-0 transition-opacity"></i>
+                                </div>
+                                <div class="w-8 h-8 bg-pr-lightorange rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-user text-pr-orange text-[11px]"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[12px] font-semibold text-pr-text block leading-tight">Passenger</span>
+                                    <span class="text-[9px] text-pr-light truncate block">Book & track</span>
+                                </div>
+                                <input type="radio" name="Role" value="Passenger" class="hidden" required>
+                            </label>
+                        </div>
+                    </div>
+
+                    <label class="flex items-start gap-2 cursor-pointer pt-2">
+                        <input type="checkbox" required class="mt-0.5 accent-pr-blue w-4 h-4 rounded flex-shrink-0">
+                        <span class="text-xs text-pr-muted leading-relaxed">
+                            I agree to the
+                            <a href="#" class="text-pr-blue hover:underline font-medium">Terms</a>
+                            & <a href="#" class="text-pr-blue hover:underline font-medium">Privacy Policy</a>
+                        </span>
+                    </label>
+
+                    <button type="submit" class="btn-orange w-full py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md shadow-orange-100">
+                        <i class="fa-solid fa-user-plus text-xs"></i>
+                        <span>Create Account</span>
+                    </button>
+                </form>
+
+                <div class="mt-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="flex-1 h-px bg-gray-200"></div>
+                        <span class="text-pr-light uppercase tracking-wider whitespace-nowrap text-[11px]">Or continue with</span>
+                        <div class="flex-1 h-px bg-gray-200"></div>
+                    </div>
+                    
+                    <a asp-controller="Auth" asp-action="ExternalLogin" asp-route-provider="Google" 
+                       class="social-btn flex items-center justify-center gap-2.5 py-3 rounded-xl">
+                        <i class="fa-brands fa-google text-[15px]" style="color:#4285F4"></i>
+                        <span class="text-[13px] font-medium text-pr-text">Continue with Google</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 flex-shrink-0">
+                <div class="trust-badge text-center p-2.5 rounded-lg bg-pr-iceblue/50 border border-pr-paleblue/50">
+                    <i class="fa-solid fa-shield-halved text-pr-blue block mb-1 text-sm"></i>
+                    <span class="text-pr-muted font-medium leading-tight block text-[9px]">Safe & Secure</span>
+                </div>
+                <div class="trust-badge text-center p-2.5 rounded-lg bg-pr-iceblue/50 border border-pr-paleblue/50">
+                    <i class="fa-solid fa-bolt text-pr-orange block mb-1 text-sm"></i>
+                    <span class="text-pr-muted font-medium leading-tight block text-[9px]">Fast & Reliable</span>
+                </div>
+                <div class="trust-badge text-center p-2.5 rounded-lg bg-pr-iceblue/50 border border-pr-paleblue/50">
+                    <i class="fa-solid fa-ticket text-pr-green block mb-1 text-sm"></i>
+                    <span class="text-pr-muted font-medium leading-tight block text-[9px]">Easy Booking</span>
+                </div>
+                <div class="trust-badge text-center p-2.5 rounded-lg bg-pr-iceblue/50 border border-pr-paleblue/50">
+                    <i class="fa-solid fa-headset text-pr-midblue block mb-1 text-sm"></i>
+                    <span class="text-pr-muted font-medium leading-tight block text-[9px]">24/7 Support</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel hidden md:flex flex-1 h-full relative overflow-hidden anim-fade min-w-0 bg-image-cover"
+             style="background-image: url('@Url.Content("~/images/trainify.png")');">
+
+            <div class="absolute inset-0 z-[1] opacity-[0.03]" style="background-image: radial-gradient(circle at 1px 1px, black 1px, transparent 0); background-size: 40px 40px;" aria-hidden="true"></div>
+
+            <div class="absolute top-8 right-8 z-[2] hidden lg:block">
+                <div class="bg-black/30 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-4 text-center shadow-2xl">
+                    <div class="text-white font-serif font-bold text-2xl mb-0.5 drop-shadow-lg">4.8</div>
+                    <div class="flex gap-0.5 justify-center mb-1">
+                        <i class="fa-solid fa-star text-yellow-400 text-[10px]"></i>
+                        <i class="fa-solid fa-star text-yellow-400 text-[10px]"></i>
+                        <i class="fa-solid fa-star text-yellow-400 text-[10px]"></i>
+                        <i class="fa-solid fa-star text-yellow-400 text-[10px]"></i>
+                        <i class="fa-solid fa-star-half-stroke text-yellow-400 text-[10px]"></i>
+                    </div>
+                    <div class="text-white/80 text-[9px] uppercase tracking-wider drop-shadow">App Rating</div>
+                </div>
+            </div>
+
+            <div class="absolute bottom-8 left-8 right-8 z-[2]">
+                <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-2xl bg-black/20">
+                    <div class="w-12 h-12 bg-white/15 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0 border border-white/20">
+                        <i class="fa-solid fa-user-plus text-white text-lg drop-shadow"></i>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-white font-serif font-bold text-lg leading-tight mb-0.5 drop-shadow-lg">
+                            Create Your Account Today
+                        </h3>
+                        <p class="text-white/80 text-xs leading-relaxed drop-shadow-md font-medium">
+                            Join 65M+ passengers — book tickets, track trains, and manage your journeys seamlessly
+                        </p>
+                    </div>
+
+                    <div class="hidden lg:flex items-center gap-5 xl:gap-6 flex-shrink-0">
+                        <div class="text-center">
+                            <span class="text-white font-bold text-lg block drop-shadow-lg">150+</span>
+                            <span class="text-white/80 text-[8px] uppercase tracking-wider drop-shadow">Trains</span>
+                        </div>
+                        <div class="w-px h-8 bg-white/30"></div>
+                        <div class="text-center">
+                            <span class="text-white font-bold text-lg block drop-shadow-lg">65M+</span>
+                            <span class="text-white/80 text-[8px] uppercase tracking-wider drop-shadow">Passengers</span>
+                        </div>
+                        <div class="w-px h-8 bg-white/30"></div>
+                        <div class="text-center">
+                            <span class="text-white font-bold text-lg block drop-shadow-lg">7,791</span>
+                            <span class="text-white/80 text-[8px] uppercase tracking-wider drop-shadow">Route KM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togPw(id, btn) {
+            const inp = document.getElementById(id);
+            const ico = btn.querySelector('i');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                ico.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                inp.type = 'password';
+                ico.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function chkStr(v) {
+            let s = 0;
+            if (v.length >= 6) s++;
+            if (v.length >= 10) s++;
+            if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+            if (/[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v)) s++;
+            const c = ['#c62828', '#f57c00', '#1976d2', '#2e7d32'];
+            for (let i = 1; i <= 4; i++) {
+                const bar = document.getElementById('s' + i);
+                bar.style.width = i <= s ? '100%' : '0%';
+                bar.style.backgroundColor = s > 0 ? c[s - 1] : 'transparent';
+            }
+            chkMatch();
+        }
+
+        function chkMatch() {
+            const p = document.getElementById('pw').value;
+            const c = document.getElementById('cpw').value;
+            const t = document.getElementById('mtxt');
+            if (!c.length) { t.textContent = ''; return; }
+            if (p === c) {
+                t.textContent = '✓ Passwords match';
+                t.className = 'text-[9px] mt-1.5 block h-3 text-pr-green';
+            } else {
+                t.textContent = '✗ Passwords do not match';
+                t.className = 'text-[9px] mt-1.5 block h-3 text-pr-red';
+            }
+        }
+
+        function pickRole(el) {
+            document.querySelectorAll('.role-opt').forEach(o => {
+                o.classList.remove('selected');
+                o.querySelector('input').checked = false;
+            });
+            el.classList.add('selected');
+            el.querySelector('input').checked = true;
+        }
+
+        document.getElementById('regForm').addEventListener('submit', function(e) {
+            if (document.getElementById('pw').value !== document.getElementById('cpw').value) {
+                e.preventDefault();
+                const t = document.getElementById('mtxt');
+                t.textContent = '✗ Passwords must match to continue';
+                t.className = 'text-[10px] mt-1.5 block h-3 text-pr-red font-medium';
+                document.getElementById('cpw').focus();
+            }
+        });
+
+        if ('ontouchstart' in window) {
+            document.querySelectorAll('.input-clean').forEach(input => {
+                input.addEventListener('focus', function() {
+                    setTimeout(() => {
+                        this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300);
+                });
+            });
+        }
+    </script>
+
+</body>
+</html>

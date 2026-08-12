@@ -1,0 +1,768 @@
+﻿@model RailwaysProject.Models.Reservation
+@{
+    Layout = "_ClerkLayout";
+    ViewData["Title"] = "New Reservation";
+
+    var minDate = DateTime.Now.ToString("yyyy-MM-dd");
+    var maxDate = DateTime.Now.AddDays(90).ToString("yyyy-MM-dd");
+}
+
+
+<style>
+    @@keyframes pdot {
+        0%, 100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        50% {
+            opacity: 0.3;
+            transform: scale(0.6);
+        }
+    }
+
+    .dash-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pr-muted);
+        text-decoration: none !important;
+        padding: 8px 18px;
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        background: #fff;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .dash-btn-back:hover {
+            color: var(--pr-blue);
+            border-color: var(--pr-blue);
+            background: var(--pr-paleblue);
+        }
+
+        .dash-btn-back:active {
+            transform: scale(0.97);
+        }
+
+    .dash-btn-clear {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pr-red);
+        background: var(--pr-lightred);
+        border: 1.5px solid rgba(198,40,40,0.15);
+        border-radius: 8px;
+        padding: 8px 18px;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .dash-btn-clear:hover {
+            background: var(--pr-red);
+            color: #fff;
+            border-color: var(--pr-red);
+        }
+
+        .dash-btn-clear:active {
+            transform: scale(0.97);
+        }
+
+    .step-box {
+        background: #fff;
+        border: 1.5px solid var(--pr-border);
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 16px;
+        transition: all 0.2s;
+    }
+
+        .step-box:hover {
+            border-color: var(--pr-midblue);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+    .step-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--pr-muted);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+    }
+
+    .step-badge {
+        background: var(--pr-orange);
+        color: #fff;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .disabled-opacity {
+        opacity: 0.45;
+        pointer-events: none;
+        filter: grayscale(0.3);
+    }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i:first-child {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i:first-child {
+            color: var(--pr-orange);
+        }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: 8px !important;
+        font-size: 13px;
+        transition: all 0.2s;
+        color-scheme: light;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 3px rgba(245, 108, 2, 0.1) !important;
+            outline: none !important;
+        }
+
+    .dash-select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        cursor: pointer;
+        padding-right: 40px !important;
+    }
+
+    .select-arrow {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--pr-light);
+        font-size: 10px;
+        pointer-events: none;
+        z-index: 2;
+        transition: color 0.2s;
+    }
+
+    .dash-input-wrap:focus-within .select-arrow {
+        color: var(--pr-orange);
+    }
+
+    .dash-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--pr-muted);
+        margin-bottom: 6px;
+    }
+
+    .dash-validation-summary {
+        background: var(--pr-lightred);
+        border: 1.5px solid rgba(198,40,40,0.2);
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        font-size: 12px;
+        color: var(--pr-red);
+        font-weight: 500;
+    }
+
+        .dash-validation-summary:empty,
+        .dash-validation-summary[style*="display:none"] {
+            display: none !important;
+        }
+
+    .dash-field-error {
+        display: none;
+        font-size: 11px;
+        color: var(--pr-red);
+        margin-top: 4px;
+        font-weight: 500;
+        padding-left: 2px;
+    }
+
+        .dash-field-error:empty {
+            display: none !important;
+        }
+
+        .dash-field-error:not(:empty) {
+            display: block;
+        }
+
+    .dash-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 0 26px;
+        height: 44px;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(245,124,0,0.25);
+    }
+
+        .dash-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245,124,0,0.4);
+            color: #fff;
+        }
+
+        .dash-btn-submit:active {
+            transform: translateY(0) scale(0.97);
+            box-shadow: 0 1px 4px rgba(245,124,0,0.3);
+            filter: brightness(0.9);
+        }
+
+        .dash-btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+            filter: none !important;
+        }
+
+    .dash-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #fff;
+        color: var(--pr-muted);
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        padding: 0 22px;
+        height: 44px;
+        text-decoration: none !important;
+        transition: all 0.2s;
+    }
+
+        .dash-btn-cancel:hover {
+            background: var(--pr-iceblue);
+            border-color: var(--pr-light);
+            color: var(--pr-text);
+        }
+
+        .dash-btn-cancel:active {
+            transform: scale(0.97);
+        }
+
+    .passenger-grid-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 14px;
+    }
+
+    .passenger-card {
+        background: var(--pr-iceblue);
+        border: 1.5px solid var(--pr-border);
+        border-radius: 10px;
+        padding: 16px;
+        transition: all 0.2s;
+    }
+
+        .passenger-card:hover {
+            border-color: var(--pr-midblue);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+    .p-card-header {
+        font-size: 12px;
+        color: var(--pr-orange);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .p-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .p-full {
+        grid-column: span 2;
+    }
+
+    .p-half {
+        grid-column: span 1;
+    }
+
+    @@media (max-width: 991.98px) {
+        .passenger-grid-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .step-box {
+            padding: 14px;
+        }
+
+        .dash-input {
+            height: 42px !important;
+            padding-left: 38px !important;
+        }
+
+        .p-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .p-full {
+            grid-column: span 1;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .dash-btn-submit,
+        .dash-btn-cancel {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .d-flex.justify-content-end.gap-2 {
+            flex-direction: column;
+        }
+    }
+
+    @@media (max-width: 399.98px) {
+        .step-box {
+            padding: 12px;
+        }
+
+        .passenger-card {
+            padding: 12px;
+        }
+
+        .p-grid {
+            gap: 8px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                New <span style="color:var(--pr-orange);">Reservation</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-solid fa-ticket me-1"></i> Generate Booking PNR
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-action="Dashboard" class="dash-btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+            <button type="button" onclick="window.location.href=window.location.pathname" class="dash-btn-clear">
+                <i class="fa-solid fa-rotate-right"></i> Clear
+            </button>
+        </div>
+    </div>
+
+    <div asp-validation-summary="All" class="dash-validation-summary" style="display:none;">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i> Please fix errors before continuing.
+    </div>
+    @if (TempData["Warning"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+            <i class="fa-solid fa-circle-exclamation me-2"></i>
+            @TempData["Warning"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card" style="border-radius:12px;overflow:hidden;">
+
+                <div class="d-flex align-items-center gap-3 p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div style="width:42px;height:42px;background:var(--pr-lightorange);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-clipboard-list" style="color:var(--pr-orange);font-size:17px;"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">Booking Form</h6>
+                        <p class="mb-0" style="font-size:11px;color:var(--pr-muted);">Complete all steps to confirm reservation</p>
+                    </div>
+                </div>
+
+                <div class="p-3 p-md-4">
+                    <div class="step-box">
+                        <div class="step-title">
+                            <span class="step-badge">1</span> Select Journey Date
+                        </div>
+                        <form method="get" asp-controller="Reservations" asp-action="Create">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-sm-6">
+                                    <label class="dash-label">Travel Date <span style="color:var(--pr-red);">*</span></label>
+                                    <div class="dash-input-wrap">
+                                        <i class="fa-regular fa-calendar"></i>
+                                        <input name="journeyDate" type="date" class="form-control dash-input" value="@(Model.JourneyDate == DateTime.MinValue
+                                                                                                                      ? DateTime.Today.ToString("yyyy-MM-dd")
+                                                                                                                      : Model.JourneyDate.ToString("yyyy-MM-dd"))"
+                                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                               max="@DateTime.Today.AddDays(90).ToString("yyyy-MM-dd")",
+                                               min="@minDate" max="@maxDate" required onchange="this.form.submit()" style="color-scheme:light;">
+                                    </div>
+                                </div>
+                                @if (ViewBag.SelectedDate != null)
+                                {
+                                    <div class="col-sm-6">
+                                        <div style="padding:10px 14px;background:var(--pr-lightgreen);border:1.5px solid rgba(46,125,50,0.2);border-radius:8px;display:inline-flex;align-items:center;gap:8px;">
+                                            <i class="fa-solid fa-circle-check" style="color:var(--pr-green);font-size:13px;"></i>
+                                            <span style="font-size:12px;font-weight:600;color:var(--pr-green);">@Convert.ToDateTime(ViewBag.SelectedDate).ToString("dd MMM, yyyy")</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </form>
+                    </div>
+
+                    <form asp-action="Create" method="post" id="mainForm">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="JourneyDate" />
+
+                        @if (TempData["Warning"] != null)
+                        {
+                            <div class="alert alert-warning">
+                                @TempData["Warning"]
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input asp-for="AcceptWaitingList" class="form-check-input" />
+                                <label asp-for="AcceptWaitingList" class="form-check-label">
+                                    I agree to place remaining passengers on Waiting List.
+                                </label>
+                            </div>
+                        }
+
+                        <div class="step-box @(Model.JourneyDate == DateTime.MinValue ? "disabled-opacity" : "")">
+                            <div class="step-title"><span class="step-badge">2</span> Train & Class Selection</div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="dash-label">Train <span style="color:var(--pr-red);">*</span></label>
+                                    <div class="dash-input-wrap">
+                                        <i class="fa-solid fa-train-subway"></i>
+                                        <select asp-for="TrainId" class="form-select dash-input dash-select" asp-items="ViewBag.TrainId" required>
+                                            <option value="" selected disabled>-- Select Train --</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+                                    </div>
+                                    <span asp-validation-for="TrainId" class="dash-field-error"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="dash-label">Class <span style="color:var(--pr-red);">*</span></label>
+                                    <div class="dash-input-wrap">
+                                        <i class="fa-solid fa-ticket"></i>
+                                        <select asp-for="FareId" class="form-select dash-input dash-select" asp-items="ViewBag.FareId" required>
+                                            <option value="" selected disabled>-- Select Class --</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+                                    </div>
+                                    <span asp-validation-for="FareId" class="dash-field-error"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="dash-label">Passengers (Max 10)</label>
+                                    <div class="dash-input-wrap">
+                                        <i class="fa-solid fa-users"></i>
+                                        <input asp-for="TotalPassengers" type="number" class="form-control dash-input" min="1" max="10" id="passengerCountInput">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-box @(ViewBag.SelectedDate == null ? "disabled-opacity" : "")">
+                            <div class="step-title">
+                                <span class="step-badge">3</span> Passenger Details
+                                <span class="ms-auto" style="font-weight:400;text-transform:none;font-size:10px;color:var(--pr-light);letter-spacing:0;">
+                                    <i class="fa-solid fa-circle-info me-1"></i>Fill all required fields
+                                </span>
+                            </div>
+                            <div id="passengerContainer" class="passenger-grid-container"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-end pt-3 gap-2" style="border-top:1px solid var(--pr-border);margin-top:4px;">
+                            <a asp-action="Dashboard" class="dash-btn-cancel">
+                                <i class="fa-solid fa-xmark"></i> Cancel
+                            </a>
+                            <button type="submit" class="dash-btn-submit" @(Model.JourneyDate == DateTime.MinValue ? "disabled" : "")>
+                                <i class="fa-solid fa-circle-check"></i> CONFIRM BOOKING
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="d-flex flex-column gap-3">
+                <div class="card" style="border-radius:12px;border-left:3px solid var(--pr-orange);overflow:hidden;">
+                    <div class="p-3 p-md-4">
+                        <div class="d-flex align-items-start gap-3 mb-2">
+                            <div style="width:36px;height:36px;background:var(--pr-lightorange);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="fa-solid fa-book" style="color:var(--pr-orange);font-size:14px;"></i>
+                            </div>
+                            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:14px;">Guidelines</h6>
+                        </div>
+                        <ul style="list-style:none;padding:0;margin:0;font-size:12px;color:var(--pr-muted);line-height:1.6;">
+                            <li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                                <i class="fa-solid fa-circle-check" style="color:#2e7d32;font-size:10px;margin-top:5px;flex-shrink:0;"></i>
+                                Valid CNIC is mandatory
+                            </li>
+                            <li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                                <i class="fa-solid fa-circle-check" style="color:#2e7d32;font-size:10px;margin-top:5px;flex-shrink:0;"></i>
+                                Max advance booking: 90 days
+                            </li>
+                            <li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                                <i class="fa-solid fa-circle-check" style="color:#2e7d32;font-size:10px;margin-top:5px;flex-shrink:0;"></i>
+                                Arrive 30 mins early
+                            </li>
+                            <li style="display:flex;align-items:flex-start;gap:8px;">
+                                <i class="fa-solid fa-circle-check" style="color:#2e7d32;font-size:10px;margin-top:5px;flex-shrink:0;"></i>
+                                Non-transferable tickets
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card" style="border-radius:12px;overflow:hidden;">
+                    <div class="p-3 p-md-4">
+                        <h6 class="fw-bold mb-3" style="font-size:14px;font-family:'Playfair Display',serif;">
+                            <i class="fa-solid fa-headset me-2" style="color:var(--pr-blue);font-size:13px;"></i>Support
+                        </h6>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center gap-3" style="padding:10px 0;border-bottom:1px solid var(--pr-border);">
+                                <div style="width:28px;height:28px;background:var(--pr-paleblue);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-phone" style="color:var(--pr-blue);font-size:10px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:12px;font-weight:600;color:var(--pr-navy);">+92 123 456789</div>
+                                    <div style="font-size:10px;color:var(--pr-muted);">Helpline</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3" style="padding:10px 0;">
+                                <div style="width:28px;height:28px;background:var(--pr-lightorange);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-envelope" style="color:var(--pr-orange);font-size:10px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:12px;font-weight:600;color:var(--pr-navy);">help@rail.pk</div>
+                                    <div style="font-size:10px;color:var(--pr-muted);">Email Support</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-radius:12px;overflow:hidden;background:var(--pr-lightgreen) !important;border-color:rgba(46,125,50,0.15) !important;">
+                    <div class="p-3 p-md-4">
+                        <div style="font-size:10px;color:var(--pr-green);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px;">System Status</div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span style="width:8px;height:8px;background:var(--pr-green);border-radius:50%;box-shadow:0 0 6px rgba(46,125,50,0.5);animation:pdot 1.5s ease-in-out infinite;flex-shrink:0;"></span>
+                            <span style="font-size:13px;font-weight:700;color:var(--pr-green);">Gateway Online</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-radius:12px;overflow:hidden;">
+                    <div class="p-3 p-md-4">
+                        <h6 class="fw-bold mb-3" style="font-size:14px;font-family:'Playfair Display',serif;">
+                            <i class="fa-solid fa-bolt me-2" style="color:var(--pr-orange);font-size:13px;"></i>Quick Info
+                        </h6>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center gap-3" style="padding:8px 0;border-bottom:1px solid var(--pr-border);">
+                                <div style="width:28px;height:28px;background:var(--pr-iceblue);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-user-group" style="color:var(--pr-blue);font-size:10px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:12px;font-weight:600;color:var(--pr-navy);">Max Passengers</div>
+                                    <div style="font-size:10px;color:var(--pr-muted);">10 per booking</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3" style="padding:8px 0;">
+                                <div style="width:28px;height:28px;background:var(--pr-iceblue);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-calendar-days" style="color:var(--pr-blue);font-size:10px;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:12px;font-weight:600;color:var(--pr-navy);">Advance Limit</div>
+                                    <div style="font-size:10px;color:var(--pr-muted);">90 days ahead</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="cardTemplate">
+    <div class="passenger-card">
+        <div class="p-card-header">
+            <i class="fa-solid fa-user"></i> Passenger <span class="p-num">1</span>
+        </div>
+        <div class="p-grid">
+            <div class="p-full">
+                <label class="dash-label">Full Name <span style="color:var(--pr-red);">*</span></label>
+                <div class="dash-input-wrap">
+                    <i class="fa-solid fa-user-pen"></i>
+                    <input name="Passengers[{{i}}].Name" class="form-control dash-input" required placeholder="Enter full name">
+                </div>
+            </div>
+            <div class="p-half">
+                <label class="dash-label">Age <span style="color:var(--pr-red);">*</span></label>
+                <div class="dash-input-wrap">
+                    <i class="fa-solid fa-cake-candles"></i>
+                    <input name="Passengers[{{i}}].Age" type="number" class="form-control dash-input" required placeholder="Age">
+                </div>
+            </div>
+            <div class="p-half">
+                <label class="dash-label">Gender</label>
+                <div class="dash-input-wrap">
+                    <i class="fa-solid fa-venus-mars"></i>
+                    <select name="Passengers[{{i}}].Gender" class="form-select dash-input dash-select">
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+            </div>
+            <div class="p-full">
+                <label class="dash-label">CNIC Number <span style="color:var(--pr-red);">*</span></label>
+                <div class="dash-input-wrap">
+                    <i class="fa-solid fa-id-card"></i>
+                    <input name="Passengers[{{i}}].IDCardNo" class="form-control dash-input" required placeholder="xxxxx-xxxxxxx-x">
+                </div>
+            </div>
+            <div class="p-full">
+                <label class="dash-label">Berth Preference</label>
+                <div class="dash-input-wrap">
+                    <i class="fa-solid fa-bed"></i>
+                    <input class="form-control dash-input" value="Auto / System Allocated" readonly style="opacity:0.6;cursor:not-allowed;">
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+    var passengerInput = document.getElementById('passengerCountInput');
+    var container = document.getElementById('passengerContainer');
+    var template = document.getElementById('cardTemplate').innerHTML;
+
+    function renderPassengers(count) {
+        var currentData = [];
+        container.querySelectorAll('.passenger-card').forEach(function (card, index) {
+            currentData[index] = {
+                name: card.querySelector('[name="Passengers[' + index + '].Name"]')?.value || '',
+                age: card.querySelector('[name="Passengers[' + index + '].Age"]')?.value || '',
+                gender: card.querySelector('[name="Passengers[' + index + '].Gender"]')?.value || 'Male',
+                cnic: card.querySelector('[name="Passengers[' + index + '].IDCardNo"]')?.value || ''
+            };
+        });
+
+        container.innerHTML = '';
+        for (var i = 0; i < count; i++) {
+            var html = template
+                .replace(/\{\{i\}\}/g, i)
+                .replace('<span class="p-num">1</span>', '<span class="p-num">' + (i + 1) + '</span>');
+            container.insertAdjacentHTML('beforeend', html);
+
+            if (currentData[i]) {
+                var card = container.querySelectorAll('.passenger-card')[i];
+                var nameEl = card.querySelector('[name="Passengers[' + i + '].Name"]');
+                var ageEl = card.querySelector('[name="Passengers[' + i + '].Age"]');
+                var genderEl = card.querySelector('[name="Passengers[' + i + '].Gender"]');
+                var cnicEl = card.querySelector('[name="Passengers[' + i + '].IDCardNo"]');
+                if (nameEl) nameEl.value = currentData[i].name;
+                if (ageEl) ageEl.value = currentData[i].age;
+                if (genderEl) genderEl.value = currentData[i].gender;
+                if (cnicEl) cnicEl.value = currentData[i].cnic;
+            }
+        }
+    }
+
+    passengerInput.addEventListener('input', function () {
+        var count = parseInt(this.value);
+        if (isNaN(count) || count < 1) count = 1;
+        if (count > 10) count = 10;
+        renderPassengers(count);
+    });
+
+    renderPassengers(parseInt(passengerInput.value) || 1);
+    window.onload = function () {
+
+        var count = @Model.TotalPassengers;
+
+        if (count <= 0)
+            count = 1;
+
+        renderPassengers(count);
+
+        @if (Model.Passengers != null)
+        {
+                for (int i = 0; i < Model.Passengers.Count; i++)
+                {
+                        <text>
+                        document.querySelector('[name="Passengers[@i].Name"]').value = "@Model.Passengers[i].Name";
+                        document.querySelector('[name="Passengers[@i].Age"]').value = "@Model.Passengers[i].Age";
+                        document.querySelector('[name="Passengers[@i].Gender"]').value = "@Model.Passengers[i].Gender";
+                        document.querySelector('[name="Passengers[@i].IDCardNo"]').value = "@Model.Passengers[i].IDCardNo";
+                        </text>
+                }
+        }
+
+    };
+</script>

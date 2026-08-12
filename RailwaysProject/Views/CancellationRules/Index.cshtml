@@ -1,0 +1,383 @@
+﻿@model List<RailwaysProject.Models.CancellationRule>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Cancellation Rules";
+
+    int totalRules = Model != null ? Model.Count() : 0;
+    int maxHours = 0;
+    int percentageCount = 0;
+    int fixedCount = 0;
+
+    if (Model != null && Model.Any())
+    {
+        maxHours = Model.Max(x => x.HoursBeforeJourney);
+        percentageCount = Model.Count(x => x.FeeType == "Percentage");
+        fixedCount = Model.Count(x => x.FeeType == "Fixed");
+    }
+}
+
+
+<style>
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        padding: 16px;
+        transition: box-shadow 0.2s ease;
+    }
+
+        .stat-card:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+    .stat-icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .stat-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        line-height: 1.2;
+    }
+
+    .card {
+        border: 1px solid var(--pr-border);
+        transition: box-shadow 0.2s ease;
+    }
+
+        .card:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+    .fee-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .fee-pct {
+        background: var(--pr-lightorange);
+        color: var(--pr-orange);
+        border: 1px solid rgba(237,108,2,0.15);
+    }
+
+    .fee-fixed {
+        background: var(--pr-paleblue);
+        color: var(--pr-blue);
+        border: 1px solid rgba(21,101,192,0.15);
+    }
+
+    .dash-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+
+        .dash-btn i {
+            font-size: 12px;
+        }
+
+        .dash-btn.edit {
+            background: var(--pr-paleblue);
+            color: var(--pr-blue);
+            border: 1px solid rgba(21,101,192,0.1);
+        }
+
+            .dash-btn.edit:hover {
+                background: var(--pr-blue);
+                color: #fff;
+                border-color: var(--pr-blue);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(21,101,192,0.25);
+            }
+
+        .dash-btn.del {
+            background: var(--pr-lightred);
+            color: var(--pr-red);
+            border: 1px solid rgba(198,40,40,0.1);
+        }
+
+            .dash-btn.del:hover {
+                background: var(--pr-red);
+                color: #fff;
+                border-color: var(--pr-red);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(198,40,40,0.25);
+            }
+
+    .dash-tbl-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-tbl-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    #cancelTable th {
+        background: var(--pr-iceblue);
+        color: var(--pr-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    #cancelTable td {
+        padding: 14px;
+        border-bottom: 1px solid var(--pr-border);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    #cancelTable tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        #cancelTable tbody tr:hover td {
+            background: var(--pr-iceblue);
+        }
+
+    @@media (max-width: 767px) {
+        .stat-value {
+            font-size: 1.15rem !important;
+        }
+
+        .stat-icon-box {
+            width: 32px !important;
+            height: 32px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .stat-card {
+            padding: 12px;
+        }
+
+        #cancelTable td {
+            padding: 12px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        #cancelTable td {
+            padding: 10px 12px;
+        }
+    }
+</style>
+</style>
+
+<div class="container-fluid p-0">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Cancellation <span style="color:var(--pr-orange);">Rules</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-regular fa-calendar me-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")
+            </p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary" style="font-size:13px;padding:8px 18px;white-space:nowrap;">
+            <i class="fa-solid fa-plus me-2"></i>ADD RULE
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-orange);">
+                <div class="stat-icon-box" style="background:var(--pr-lightorange);">
+                    <i class="fa-solid fa-shield-halved" style="color:var(--pr-orange);font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Total Rules</div>
+                <div class="stat-value">@totalRules</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-blue);">
+                <div class="stat-icon-box" style="background:var(--pr-paleblue);">
+                    <i class="fa-solid fa-clock" style="color:var(--pr-blue);font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Max Timeframe</div>
+                <div class="stat-value">@maxHours <small style="font-size:11px;font-weight:500;color:var(--pr-muted);">Hrs</small></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #f57c00;">
+                <div class="stat-icon-box" style="background:#fff8e1;">
+                    <i class="fa-solid fa-percent" style="color:#f57c00;font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Percentage</div>
+                <div class="stat-value">@percentageCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #2e7d32;">
+                <div class="stat-icon-box" style="background:#e8f5e9;">
+                    <i class="fa-solid fa-money-bill" style="color:#2e7d32;font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Fixed</div>
+                <div class="stat-value">@fixedCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="border-radius:12px;overflow:hidden;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;white-space:nowrap;">
+                <i class="fa-solid fa-list-check me-2" style="color:var(--pr-orange);"></i>Configured Policies
+            </h6>
+            <div style="background:#fff;border:1.5px solid var(--pr-border);border-radius:30px;padding:6px 14px;display:flex;align-items:center;gap:8px;flex:1 1 180px;max-width:260px;">
+                <i class="fa-solid fa-magnifying-glass" style="color:var(--pr-light);font-size:12px;flex-shrink:0;"></i>
+                <input type="text" id="cancelInput" onkeyup="filterCancelTable()" placeholder="Search class, fee type..."
+                       style="background:transparent;border:none;color:var(--pr-text);outline:none;width:100%;font-size:13px;">
+            </div>
+        </div>
+
+        <div class="dash-tbl-scroll">
+            <table class="table mb-0" id="cancelTable" style="min-width:620px;">
+                <thead>
+                    <tr>
+                        <th style="padding-left:16px;">CLASS TYPE</th>
+                        <th class="text-center">TIMEFRAME</th>
+                        <th class="text-center">FEE TYPE</th>
+                        <th class="text-center d-none d-sm-table-cell">DEDUCTION</th>
+                        <th class="text-end" style="padding-right:16px;">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var rule in Model)
+                        {
+                            var isPct = rule.FeeType == "Percentage";
+                            <tr data-search="@($"{rule.Fare?.ClasssType ?? ""} {rule.FeeType}").ToLower()">
+                                <td style="padding-left:16px;">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div style="width:36px;height:36px;background:var(--pr-lightred);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <i class="fa-solid fa-ban" style="color:var(--pr-red);font-size:13px;"></i>
+                                        </div>
+                                        <div style="min-width:0;">
+                                            <div class="fw-semibold text-truncate" style="font-size:13px;color:var(--pr-navy);">@(rule.Fare?.ClasssType ?? "General")</div>
+                                            <div class="d-sm-none" style="font-size:11px;color:var(--pr-muted);margin-top:1px;">
+                                                Deduction: <strong style="color:@(isPct ? "var(--pr-orange)" : "var(--pr-navy)");">@(rule.Amount)@(isPct ? "%" : " Rs.")</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span style="display:inline-flex;align-items:center;gap:6px;background:var(--pr-iceblue);border:1px solid var(--pr-border);padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--pr-navy);font-family:monospace;">
+                                        <i class="fa-regular fa-clock" style="font-size:10px;color:var(--pr-light);"></i>
+                                        @rule.HoursBeforeJourney Hrs
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fee-badge @(isPct ? "fee-pct" : "fee-fixed")">
+                                        @(isPct ? "Percentage" : "Fixed")
+                                    </span>
+                                </td>
+                                <td class="text-center d-none d-sm-table-cell">
+                                    <span style="font-family:monospace;font-size:14px;font-weight:700;color:@(isPct ? "var(--pr-orange)" : "var(--pr-navy)");">
+                                        @(isPct? rule.Amount + "%" : "Rs. " + rule.Amount)
+                                    </span>
+                                </td>
+                                <td class="text-end" style="padding-right:16px;">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-action="Edit" asp-route-id="@rule.Id" class="dash-btn edit" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@rule.Id" class="dash-btn del" title="Delete"
+                                           onclick="return confirm('Delete this cancellation rule?')">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div style="width:64px;height:64px;background:var(--pr-iceblue);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                                    <i class="fa-solid fa-shield-halved" style="font-size:28px;color:var(--pr-light);"></i>
+                                </div>
+                                <p class="mb-1" style="color:var(--pr-text);font-size:15px;font-weight:600;">No cancellation rules configured yet</p>
+                                <p class="mb-3" style="color:var(--pr-muted);font-size:13px;">Define refund policies for ticket cancellations.</p>
+                                <a asp-action="Create" class="btn btn-primary" style="font-size:13px;padding:8px 20px;border-radius:8px;">
+                                    <i class="fa-solid fa-plus me-2"></i>Add First Rule
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center px-3 px-md-4 py-3 gap-2" style="border-top:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                <span style="font-size:11px;color:var(--pr-muted);font-weight:600;">
+                    Showing <strong style="color:var(--pr-navy);">@Model.Count</strong> rule@(Model.Count != 1 ? "s" : "")
+                </span>
+                <div class="d-flex align-items-center gap-3" style="font-size:11px;">
+                    <span class="d-flex align-items-center gap-1" style="color:var(--pr-muted);">
+                        <span style="width:12px;height:12px;border-radius:3px;background:var(--pr-lightorange);border:1px solid rgba(237,108,2,0.2);display:inline-block;"></span> Percentage
+                    </span>
+                    <span class="d-flex align-items-center gap-1" style="color:var(--pr-muted);">
+                        <span style="width:12px;height:12px;border-radius:3px;background:var(--pr-paleblue);border:1px solid rgba(21,101,192,0.2);display:inline-block;"></span> Fixed
+                    </span>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function filterCancelTable() {
+        var q = document.getElementById("cancelInput").value.toLowerCase();
+        var rows = document.querySelectorAll("#cancelTable tbody tr[data-search]");
+        for (var i = 0; i < rows.length; i++) {
+            var t = rows[i].getAttribute("data-search") || "";
+            rows[i].style.display = t.indexOf(q) !== -1 ? "" : "none";
+        }
+    }
+</script>

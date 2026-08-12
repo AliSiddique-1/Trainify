@@ -1,0 +1,1612 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainify | E-Ticketing</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    screens: {
+                        'xs': '425px',
+                    },
+                    colors: {
+                        pr: {
+                            navy: '#0b1a3e',
+                            darkblue: '#0f2557',
+                            blue: '#1565c0',
+                            lightblue: '#1976d2',
+                            midblue: '#42a5f5',
+                            paleblue: '#e3f2fd',
+                            iceblue: '#f5f9ff',
+                            orange: '#f57c00',
+                            darkorange: '#e65100',
+                            lightorange: '#fff3e0',
+                            green: '#2e7d32',
+                            lightgreen: '#e8f5e9',
+                            red: '#c62828',
+                            lightred: '#ffebee',
+                            gold: '#d4af37',
+                            gray: '#f4f6f9',
+                            border: '#dce3ed',
+                            text: '#333333',
+                            muted: '#6b7280',
+                            light: '#9ca3af',
+                            card: '#ffffff',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Roboto', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f4f6f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1565c0;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #0d47a1;
+            }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', 'Roboto', serif;
+        }
+
+        .si {
+            border: 1.5px solid #dce3ed;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+            .si:focus {
+                border-color: #1565c0;
+                box-shadow: 0 0 0 3px rgba(21,101,192,0.08);
+                outline: none;
+            }
+
+        /* Button base styles — consistent sizing */
+        .btn-orange {
+            background: #f57c00;
+            color: white;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            white-space: nowrap;
+        }
+
+            .btn-orange:hover {
+                background: #e65100;
+                box-shadow: 0 6px 20px rgba(245,124,0,0.3);
+                transform: translateY(-1px);
+            }
+
+            .btn-orange:active {
+                transform: translateY(0);
+            }
+
+        .btn-blue {
+            background: #1565c0;
+            color: white;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            white-space: nowrap;
+        }
+
+            .btn-blue:hover {
+                background: #0d47a1;
+                box-shadow: 0 6px 20px rgba(21,101,192,0.3);
+                transform: translateY(-1px);
+            }
+
+        .btn-outline-blue {
+            border: 1.5px solid #1565c0;
+            color: #1565c0;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            white-space: nowrap;
+            background: transparent;
+        }
+
+            .btn-outline-blue:hover {
+                background: #1565c0;
+                color: white;
+                box-shadow: 0 4px 14px rgba(21,101,192,0.2);
+                transform: translateY(-1px);
+            }
+
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.35rem;
+            color: #fff !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 0.3px;
+            text-decoration: none !important;
+            transition: 0.2s;
+        }
+
+            .navbar-brand:hover {
+                opacity: 0.85;
+            }
+
+            .navbar-brand div {
+                color: #f57c00;
+            }
+
+            .navbar-brand i {
+                color: #f57c00;
+                font-size: 1.2rem;
+                filter: drop-shadow(0 0 6px rgba(245,124,0,0.4));
+            }
+
+            .navbar-brand .brand-sub {
+                color: #42a5f5;
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+            }
+
+        /* ═══════════════════════════════
+                   FOOTER (Matching Passenger Dashboard)
+                   ═══════════════════════════════ */
+        .site-footer {
+            background: linear-gradient(180deg, #061535 0%, #041028 100%);
+            color: #ffffff;
+            position: relative;
+        }
+
+            .site-footer::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, #f57c00, transparent);
+                opacity: 0.6;
+            }
+
+        .footer-brand {
+            font-family: 'Playfair Display', serif;
+            color: #fff !important;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none !important;
+        }
+
+        .footer-text {
+            color: rgba(255,255,255,0.65);
+            font-size: 0.9rem;
+            line-height: 1.8;
+            max-width: 300px;
+        }
+
+        .footer-title {
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 25px;
+            font-family: 'Roboto', sans-serif;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+            .footer-title::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 30px;
+                height: 2px;
+                background: #f57c00;
+                border-radius: 2px;
+            }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .footer-links li {
+                margin-bottom: 12px;
+            }
+
+            .footer-links a {
+                color: rgba(255,255,255,0.9) !important;
+                text-decoration: none !important;
+                transition: 0.3s;
+                font-size: 0.9rem;
+                display: inline-flex;
+                align-items: center;
+            }
+
+                .footer-links a:hover {
+                    color: #ffffff !important;
+                    transform: translateX(5px);
+                }
+
+                .footer-links a i {
+                    color: #f57c00;
+                    margin-right: 8px;
+                    font-size: 8px;
+                }
+
+        .social-icons {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+            .social-icons a {
+                display: inline-flex;
+                width: 40px;
+                height: 40px;
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(66,165,245,0.12);
+                border-radius: 10px;
+                align-items: center;
+                justify-content: center;
+                color: rgba(255,255,255,0.9);
+                transition: 0.3s;
+                font-size: 0.9rem;
+                text-decoration: none;
+            }
+
+                .social-icons a:hover {
+                    background: #f57c00;
+                    border-color: #f57c00;
+                    color: white;
+                    transform: translateY(-3px);
+                    box-shadow: 0 5px 15px rgba(245,124,0,0.4);
+                }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(66,165,245,0.12);
+            margin-top: 50px;
+            padding-top: 25px;
+            text-align: center;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.85rem;
+        }
+
+        .contact-info-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+        }
+
+            .contact-info-item i {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(66,165,245,0.12);
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #f57c00;
+                transition: 0.3s;
+                font-size: 0.9rem;
+            }
+
+            .contact-info-item:hover i {
+                background: #f57c00;
+                color: white;
+                border-color: #f57c00;
+                box-shadow: 0 4px 12px rgba(245,124,0,0.4);
+            }
+
+        .train-card {
+            background: #ffffff;
+            border: 1px solid #dce3ed;
+            transition: all 0.3s ease;
+        }
+
+            .train-card:hover {
+                border-color: #1565c0;
+                box-shadow: 0 8px 30px rgba(21,101,192,0.08);
+                transform: translateY(-2px);
+            }
+
+        .nav-link {
+            position: relative;
+            color: rgba(255,255,255,0.6);
+            transition: color 0.2s;
+        }
+
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                bottom: -2px;
+                left: 0;
+                width: 0;
+                height: 2px;
+                background: #f57c00;
+                transition: width 0.25s;
+            }
+
+            .nav-link:hover::after, .nav-link.active::after {
+                width: 100%;
+            }
+
+            .nav-link:hover, .nav-link.active {
+                color: #ffffff;
+            }
+
+        .tab-btn {
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+            color: #6b7280;
+        }
+
+            .tab-btn.active {
+                color: #1565c0;
+                border-bottom-color: #1565c0;
+                font-weight: 600;
+            }
+
+            .tab-btn:hover:not(.active) {
+                color: #0f2557;
+                background: #f5f9ff;
+            }
+
+        .st-avail {
+            color: #2e7d32;
+            background: #e8f5e9;
+        }
+
+        .st-wait {
+            color: #f57c00;
+            background: #fff3e0;
+        }
+
+        .st-full {
+            color: #c62828;
+            background: #ffebee;
+        }
+
+        .svc-box {
+            transition: all 0.3s ease;
+        }
+
+            .svc-box:hover {
+                border-color: #1565c0;
+                box-shadow: 0 8px 24px rgba(21,101,192,0.1);
+                transform: translateY(-4px);
+            }
+
+                .svc-box:hover .svc-icon {
+                    background: #1565c0 !important;
+                }
+
+                    .svc-box:hover .svc-icon i {
+                        color: white !important;
+                    }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+            .reveal.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        @@keyframes tick {
+            0%
+
+        {
+            transform: translateX(0);
+        }
+
+        100% {
+            transform: translateX(-50%);
+        }
+
+        }
+
+        .ticker {
+            animation: tick 40s linear infinite;
+        }
+
+        @@keyframes pulse-dot {
+            0%, 100%
+
+        {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.3;
+        }
+
+        }
+
+        .pulse-dot {
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 200px;
+            background: white;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+            z-index: 100;
+            padding: 6px 0;
+        }
+
+        .dropdown-parent:hover .dropdown {
+            display: block;
+        }
+
+        #mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+            #mobile-menu.open {
+                max-height: 500px;
+            }
+
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 16px;
+            left: 16px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #0b1a3e;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border-left: 4px solid #f57c00;
+            pointer-events: auto;
+        }
+        @@media (min-width: 640px) {
+            .toast-container
+
+        {
+            left: auto;
+            right: 20px;
+            max-width: 380px;
+        }
+
+        }
+
+        .toast.removing {
+            animation: toastOut 0.3s ease forwards;
+        }
+
+        @@keyframes toastIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateX(60px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        }
+        @@keyframes toastOut {
+            to
+
+        {
+            opacity: 0;
+            transform: translateX(60px);
+        }
+
+        }
+
+        .modal-backdrop {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+            .modal-backdrop.show {
+                opacity: 1;
+            }
+
+        .modal-content {
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-backdrop.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.6;
+        }
+
+            input[type="date"]::-webkit-calendar-picker-indicator:hover {
+                opacity: 1;
+            }
+
+        select.si {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        .btn-no-shrink {
+            flex-shrink: 0;
+        }
+
+        @@media (max-width: 640px) {
+            .btn-orange, .btn-blue, .btn-outline-blue
+
+        {
+            min-height: 44px;
+        }
+
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after
+
+        {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+
+        }
+    </style>
+</head>
+<body class="text-pr-text selection:bg-pr-blue selection:text-white">
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"])));
+            });
+        </script>
+    }
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="bg-pr-navy text-white text-[11px]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+                <span class="flex items-center gap-1.5 text-white/50 whitespace-nowrap"><i class="fa-solid fa-phone text-pr-midblue text-[10px]"></i> 0313-022-96-21</span>
+                <span class="hidden sm:flex items-center gap-1.5 text-white/50 whitespace-nowrap"><i class="fa-solid fa-envelope text-pr-midblue text-[10px]"></i> info@trainify.gov.pk</span>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-4 text-white/40 flex-shrink-0">
+                <a href="#" class="hover:text-white transition-colors" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="hover:text-white transition-colors" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" class="hover:text-white transition-colors" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                <span class="text-white/15 hidden md:inline">|</span>
+                <span class="hidden md:flex items-center gap-1 text-white/40 whitespace-nowrap"><i class="fa-solid fa-wheelchair text-pr-midblue text-[10px]"></i> Accessibility</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bg-pr-darkblue sticky top-0 z-50 shadow-lg shadow-pr-navy/30" id="main-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex justify-between items-center h-14 gap-3">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-train" style="color:orangered"></i>
+                    <span>Train<span style="color:orangered">ify</span></span>
+                </a>
+                <div class="hidden lg:flex items-center gap-0.5">
+                    <a href="#home" class="nav-link active text-[13px] px-3 py-2">Home</a>
+                    <div class="dropdown-parent relative">
+                        <a href="#trains" class="nav-link text-[13px] px-3 py-2 flex items-center gap-1">Trains <i class="fa-solid fa-chevron-down text-[8px] ml-0.5"></i></a>
+                        <div class="dropdown">
+                            <a href="#" class="block px-4 py-2.5 text-[13px] text-pr-text hover:bg-pr-iceblue hover:text-pr-blue transition-colors">Train Schedule</a>
+                            <a href="#" class="block px-4 py-2.5 text-[13px] text-pr-text hover:bg-pr-iceblue hover:text-pr-blue transition-colors">Book Tickets</a>
+                        </div>
+                    </div>
+                    <a href="#services" class="nav-link text-[13px] px-3 py-2">Services</a>
+                    <a href="#" class="nav-link text-[13px] px-3 py-2">PNR Status</a>
+                    <a href="#contact" class="nav-link text-[13px] px-3 py-2">Contact</a>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a asp-action="Login" asp-controller="Auth" class="hidden sm:flex items-center gap-1.5 text-white/60 hover:text-white text-[13px] px-3.5 py-1.5 rounded-lg border border-white/10 hover:border-white/25 transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-right-to-bracket text-[10px]"></i> Login
+                    </a>
+                    <a asp-action="Register" asp-controller="Auth" class="btn-orange text-[13px] px-4 py-1.5 rounded-lg btn-no-shrink">
+                        <i class="fa-solid fa-user-plus text-[10px]"></i>
+                        <span class="hidden xs:inline">Register</span>
+                    </a>
+                    <button id="menu-btn" class="lg:hidden text-white text-lg p-2 rounded-lg hover:bg-white/10 transition-colors btn-no-shrink" aria-label="Toggle menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="lg:hidden border-t border-white/10">
+            <div class="px-4 py-3 flex flex-col gap-0.5 bg-pr-darkblue">
+                <a href="#home" class="text-white/60 hover:text-white hover:bg-white/5 text-[13px] py-2.5 px-3 rounded-lg transition-colors">Home</a>
+                <a href="#trains" class="text-white/60 hover:text-white hover:bg-white/5 text-[13px] py-2.5 px-3 rounded-lg transition-colors">Trains</a>
+                <a href="#services" class="text-white/60 hover:text-white hover:bg-white/5 text-[13px] py-2.5 px-3 rounded-lg transition-colors">Services</a>
+                <a href="#" class="text-white/60 hover:text-white hover:bg-white/5 text-[13px] py-2.5 px-3 rounded-lg transition-colors">PNR Status</a>
+                <a href="#contact" class="text-white/60 hover:text-white hover:bg-white/5 text-[13px] py-2.5 px-3 rounded-lg transition-colors">Contact</a>
+                <div class="border-t border-white/10 mt-2 pt-3 flex gap-2">
+                    <a asp-action="Login" asp-controller="Auth" class="flex-1 text-center text-[13px] py-2.5 rounded-lg border border-white/15 text-white/60 hover:text-white hover:border-white/30 transition-all">Login</a>
+                    <a asp-action="Register" asp-controller="Auth" class="flex-1 text-center text-[13px] py-2.5 rounded-lg btn-orange">Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="bg-pr-lightorange border-b border-orange-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-3 overflow-hidden">
+            <span class="btn-orange text-[10px] px-2.5 py-1 rounded flex-shrink-0 flex items-center gap-1 font-bold tracking-wide uppercase">
+                <i class="fa-solid fa-bullhorn text-[9px]"></i> Updates
+            </span>
+            <div class="overflow-hidden flex-1 min-w-0">
+                <div class="flex whitespace-nowrap ticker">
+                    <span class="text-pr-darkorange text-[13px] mx-6 sm:mx-8">Green Line Express now running daily between Karachi and Islamabad</span>
+                    <span class="text-pr-darkorange text-[13px] mx-6 sm:mx-8">15% early bird discount on all AC classes — Book now!</span>
+                    <span class="text-pr-darkorange text-[13px] mx-6 sm:mx-8">New e-ticketing system launched — No more queue lines</span>
+                    <span class="text-pr-darkorange text-[13px] mx-6 sm:mx-8">Karachi-Lahore express reduced to 15 hours</span>
+                    <span class="text-pr-darkorange text-[13px] mx-6 sm:mx-8">Green Line Express now running daily between Karachi and Islamabad</span>
+                    <span class="text-pr-darkorange text-[13px] mx-6 sm:mx-8">15% early bird discount on all AC classes — Book now!</span>
+                    <span class="text-pr-darkorange text-[13px] mx-6 sm:mx-8">New e-ticketing system launched — No more queue lines</span>
+                    <span class="text-pr-darkorange text-[13px] mx-6 sm:mx-8">Karachi-Lahore express reduced to 15 hours</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <section id="home" class="relative bg-pr-navy border-b border-pr-border overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="~/images/train.png" alt="Train" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-br from-pr-navy via-pr-navy/85 to-pr-navy/40"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-14 lg:py-0 lg:min-h-[88vh] flex items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 w-full items-center">
+
+                <div class="lg:col-span-5 xl:col-span-4 w-full">
+                    <div id="search" class="w-full bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl shadow-black/30 border border-white/20 overflow-hidden">
+                        <div class="bg-gradient-to-r from-pr-iceblue to-white px-5 py-4 border-b border-pr-border flex items-center justify-between">
+                            <h2 class="text-[15px] font-bold text-pr-navy flex items-center gap-2">
+                                <div class="w-7 h-7 bg-pr-blue rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-magnifying-glass text-white text-[11px]"></i>
+                                </div>
+                                Search Trains
+                            </h2>
+                            <span class="text-[10px] text-pr-muted bg-white px-2.5 py-1 rounded-full border border-pr-border font-medium whitespace-nowrap">Quick Book</span>
+                        </div>
+
+                        @using RailwaysProject.Data
+                        @using RailwaysProject.Models
+                        @inject AppDbContext _db
+                        @{
+                            var __trains = _db.Trains.ToList();
+                            var __popular = __trains
+                            .Where(t => !string.IsNullOrEmpty(t.RouteFrom) && !string.IsNullOrEmpty(t.RouteTo))
+                            .GroupBy(t => new { t.RouteFrom, t.RouteTo })
+                            .Select(g => new { From = g.Key.RouteFrom, To = g.Key.RouteTo, Count = g.Count() })
+                            .OrderByDescending(x => x.Count)
+                            .Take(4)
+                            .ToList();
+                            var __trainsJson = System.Text.Json.JsonSerializer.Serialize(__trains.Select(t => new
+                            {
+                                id = t.TrainId,
+                                name = t.TrainName,
+                                from = t.RouteFrom,
+                                to = t.RouteTo,
+                                departure = t.DepartureTime.ToString(),
+                                ac1 = t.AC1,
+                                ac2 = t.AC2,
+                                ac3 = t.AC3,
+                                sleeper = t.Sleeper,
+                                general = t.General
+                            }));
+                        }
+
+                        <div class="p-4 sm:p-5 space-y-4">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-pr-muted mb-2 uppercase tracking-wider">Select Train</label>
+                                <select id="train-select" class="si w-full pl-3 pr-3 py-2.5 rounded-lg text-[13px]">
+                                    <option value="">-- Choose Train (optional) --</option>
+                                    @foreach (var t in __trains)
+                                    {
+                                        <option value="@t.TrainId">@t.TrainName</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-pr-muted mb-2 uppercase tracking-wider">From Station</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-circle-dot absolute left-3 top-1/2 -translate-y-1/2 text-pr-blue text-[12px] pointer-events-none"></i>
+                                        <input id="from-station" type="text" placeholder="e.g. Karachi City" value="Karachi City" class="si w-full pl-9 pr-3 py-2.5 rounded-lg text-[13px]">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-pr-muted mb-2 uppercase tracking-wider">To Station</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-location-dot absolute left-3 top-1/2 -translate-y-1/2 text-pr-orange text-[12px] pointer-events-none"></i>
+                                        <input id="to-station" type="text" placeholder="e.g. Lahore" value="Lahore Junction" class="si w-full pl-9 pr-3 py-2.5 rounded-lg text-[13px]">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-semibold text-pr-muted mb-2 uppercase tracking-wider">Journey Date</label>
+                                <div class="relative">
+                                    <i class="fa-regular fa-calendar absolute left-3 top-1/2 -translate-y-1/2 text-pr-light text-[12px] pointer-events-none"></i>
+                                    <input type="date" id="train-date-picker" class="si w-full pl-9 pr-9 py-2.5 rounded-lg text-[13px]">
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px] text-pr-muted">
+                                <span class="flex items-center gap-1.5"><i class="fa-solid fa-tag text-pr-green text-[10px]"></i> Fare: <strong id="price-summary" class="text-pr-text">N/A</strong></span>
+                                <span class="flex items-center gap-1.5"><i class="fa-solid fa-chair text-pr-blue text-[10px]"></i> Seats: <strong id="seats-summary" class="text-pr-text">N/A</strong></span>
+                            </div>
+
+                            <button onclick="triggerBookingCheck()" class="btn-orange w-full py-3 px-4 rounded-xl text-[13px] shadow-lg shadow-orange-200/60 font-semibold tracking-wide uppercase">
+                                <i class="fa-solid fa-magnifying-glass text-[11px]"></i> Search Trains
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-7 xl:col-span-8 text-white">
+                    <span class="inline-flex w-fit items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full text-[11px] text-white/80 mb-5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-pr-green pulse-dot"></span>
+                        Trainify E-Ticketing — Live
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] font-serif font-bold leading-[1.15]">Journey Beyond<br> Borders</h1>
+                    <p class="text-white/60 text-sm md:text-base mt-4 max-w-lg leading-relaxed">Discover Pakistan through our luxurious rail network. Comfort, heritage, and unparalleled service across 7,791 kilometers of track.</p>
+                    <div class="grid grid-cols-3 gap-3 sm:gap-6 lg:gap-4 mt-8 max-w-md sm:max-w-lg">
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl px-2 sm:px-4 py-3 text-center">
+                            <span class="text-white text-lg sm:text-2xl md:text-3xl font-bold block">150+</span>
+                            <span class="text-white/45 text-[9px] sm:text-xs block mt-0.5 uppercase tracking-wider">Daily Trains</span>
+                        </div>
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl px-2 sm:px-4 py-3 text-center">
+                            <span class="text-white text-lg sm:text-2xl md:text-3xl font-bold block">7,791</span>
+                            <span class="text-white/45 text-[9px] sm:text-xs block mt-0.5 uppercase tracking-wider">Route KM</span>
+                        </div>
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl px-2 sm:px-4 py-3 text-center">
+                            <span class="text-white text-lg sm:text-2xl md:text-3xl font-bold block">65M+</span>
+                            <span class="text-white/45 text-[9px] sm:text-xs block mt-0.5 uppercase tracking-wider">Passengers/yr</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section id="trains" class="py-8 md:py-10 bg-pr-gray">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-3 reveal">
+                <div>
+                    <h2 class="text-base sm:text-[17px] font-bold text-pr-navy flex items-center gap-2.5 flex-wrap">
+                        <div class="w-8 h-8 bg-pr-blue rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-list text-white text-[12px]"></i>
+                        </div>
+                        Available Trains
+                        <span class="text-[10px] font-semibold text-pr-muted bg-pr-iceblue px-2.5 py-1 rounded-full border border-pr-border" id="result-count">0 results</span>
+                    </h2>
+                    <p class="text-[11px] text-pr-muted mt-1 ml-[42px]" id="current-date-display">Loading date...</p>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <span class="text-[11px] text-pr-muted hidden sm:inline whitespace-nowrap">Sort by:</span>
+                    <select class="text-[12px] border border-pr-border rounded-lg px-3 py-2 text-pr-text focus:border-pr-blue outline-none bg-white shadow-sm flex-1 sm:flex-initial min-w-0">
+                        <option>Departure Time</option>
+                        <option>Duration</option>
+                        <option>Fare (Low → High)</option>
+                        <option>Fare (High → Low)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="trains-container" class="flex flex-col gap-4"></div>
+        </div>
+    </section>
+
+    <script>
+        let trainsData = [];
+        const isUserLoggedIn = false;
+        const __trains = @Html.Raw(__trainsJson);
+
+        function findTrainById(id) {
+            return __trains.find(t => t.id == id);
+        }
+
+        function formatTime(t) {
+            if (!t) return "--:--";
+            const [h, m] = t.split(':');
+            const hr = parseInt(h);
+            return `${hr % 12 || 12}:${m} ${hr >= 12 ? 'PM' : 'AM'}`;
+        }
+
+        function addHours(t, hrs) {
+            if (!t) return "--:--";
+            const [h, m] = t.split(':');
+            let nh = parseInt(h) + hrs;
+            return `${nh % 12 || 12}:${m} ${nh >= 12 ? 'PM' : 'AM'}`;
+        }
+
+        function renderTrains() {
+            const c = document.getElementById('trains-container');
+            if (!c) return;
+            c.innerHTML = '';
+            document.getElementById('result-count').textContent = `${trainsData.length} results`;
+
+            if (trainsData.length === 0) {
+                c.innerHTML = `
+                    <div class="bg-white border border-pr-border rounded-2xl p-10 sm:p-16 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 bg-pr-iceblue rounded-2xl flex items-center justify-center">
+                            <i class="fa-solid fa-train text-pr-blue text-2xl"></i>
+                        </div>
+                        <p class="text-pr-text font-semibold text-[15px]">No trains found for this route.</p>
+                        <p class="text-pr-light text-[13px] mt-1.5">Try changing the date or stations.</p>
+                    </div>`;
+                return;
+            }
+
+            const dur = ['15h 30m','18h 45m','16h 10m','20h 00m','14h 55m','17h 20m'];
+            const durH = [15,18,16,20,14,17];
+            const sts = ['st-avail','st-wait','st-avail','st-avail','st-wait','st-avail'];
+            const stx = ['AVAILABLE','WL 12','AVAILABLE','AVAILABLE','WL 5','AVAILABLE'];
+            const days = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+
+            trainsData.forEach((train, i) => {
+                const d = document.createElement('div');
+                d.className = 'train-card rounded-2xl overflow-hidden reveal active';
+                d.style.transitionDelay = `${i * 0.05}s`;
+
+                d.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-pr-border/50 bg-gradient-to-r from-pr-iceblue/60 to-transparent">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 bg-pr-blue rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm shadow-blue-200">
+                                <i class="fa-solid fa-train text-white text-[12px]"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-pr-navy text-[14px] truncate">${train.name}</h3>
+                                <span class="text-[10px] text-pr-muted">${train.id} · ${train.type} · Runs: ${days[i%6]} Wed Fri</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 flex-shrink-0">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold ${sts[i%6]} tracking-wide whitespace-nowrap">${stx[i%6]}</span>
+                            <span class="text-[11px] text-pr-muted flex items-center gap-1 whitespace-nowrap"><i class="fa-regular fa-clock text-[10px]"></i>${dur[i%6]}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row items-stretch">
+                        <div class="flex-1 px-4 sm:px-5 py-5 flex items-center gap-3 sm:gap-0">
+                            <div class="flex-1 text-center md:text-left min-w-0">
+                                <div class="text-lg sm:text-xl font-bold text-pr-navy whitespace-nowrap">${formatTime(train.time)}</div>
+                                <div class="text-[12px] sm:text-[13px] text-pr-text font-medium mt-1 truncate">${train.from}</div>
+                                <div class="text-[10px] text-pr-light mt-1">Day 1 · Platform 3</div>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center px-2 sm:px-3 md:px-6">
+                                <div class="text-[9px] text-pr-muted uppercase tracking-widest mb-2 font-medium whitespace-nowrap">${dur[i%6]}</div>
+                                <div class="w-full flex items-center gap-1.5">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-pr-blue shadow-sm shadow-blue-200 flex-shrink-0"></div>
+                                    <div class="flex-1 border-t-2 border-dashed border-pr-border relative min-w-[40px]">
+                                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2">
+                                            <i class="fa-solid fa-arrow-right text-pr-blue text-[10px]"></i>
+                                        </div>
+                                    </div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-pr-orange shadow-sm shadow-orange-200 flex-shrink-0"></div>
+                                </div>
+                                <div class="text-[10px] text-pr-green mt-2 flex items-center gap-1.5 font-medium whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-pr-green pulse-dot"></span> On Time
+                                </div>
+                            </div>
+                            <div class="flex-1 text-center md:text-right min-w-0">
+                                <div class="text-lg sm:text-xl font-bold text-pr-navy whitespace-nowrap">${addHours(train.time, durH[i%6])}</div>
+                                <div class="text-[12px] sm:text-[13px] text-pr-text font-medium mt-1 truncate">${train.to}</div>
+                                <div class="text-[10px] text-pr-light mt-1">Day 2 · Platform 1</div>
+                            </div>
+                        </div>
+                        <div class="border-t md:border-t-0 md:border-l border-pr-border/50 px-4 sm:px-5 py-4 md:py-5 flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:gap-3 md:min-w-[180px] bg-pr-iceblue/30 md:bg-transparent">
+                            <div class="text-center">
+                                <div class="text-[10px] text-pr-muted mb-1 uppercase tracking-wider font-medium whitespace-nowrap">Starting Fare</div>
+                                <div class="text-lg sm:text-xl font-bold text-pr-navy whitespace-nowrap">PKR ${train.price}</div>
+                                <div class="text-[9px] text-pr-light">per person</div>
+                            </div>
+                            <button onclick="bookTrain(${train.id})" class="btn-orange px-4 sm:px-6 py-2.5 rounded-xl text-[12px] whitespace-nowrap shadow-md shadow-orange-200/50 font-semibold tracking-wide">
+                                <i class="fa-solid fa-ticket text-[10px]"></i> BOOK NOW
+                            </button>
+                        </div>
+                    </div>`;
+                c.appendChild(d);
+            });
+        }
+
+        function bookTrain(trainId) {
+            if (isUserLoggedIn) {
+                window.location.href = `/Passenger/Book?trainId=${trainId}&date=${document.getElementById('train-date-picker')?.value || new Date().toISOString().split('T')[0]}`;
+            } else { openAuthModal(); }
+        }
+
+        function triggerBookingCheck() {
+            const from = document.getElementById('from-station')?.value?.trim();
+            const to = document.getElementById('to-station')?.value?.trim();
+            if (!from || !to) {
+                showToast('Please enter both From and To stations.', 'warning');
+                return;
+            }
+            const dateVal = document.getElementById('train-date-picker')?.value;
+            if (!dateVal) {
+                showToast('Please select a journey date.', 'warning');
+                return;
+            }
+            const selTrain = document.getElementById('train-select')?.value;
+            let filtered = __trains.filter(t => {
+                const matchFrom = !from || (t.from && t.from.toLowerCase().includes(from.toLowerCase()));
+                const matchTo = !to || (t.to && t.to.toLowerCase().includes(to.toLowerCase()));
+                return matchFrom && matchTo;
+            });
+            if (selTrain) {
+                filtered = filtered.filter(t => t.id == selTrain);
+            }
+            trainsData = filtered.map(t => ({
+                id: t.id,
+                name: t.name,
+                from: t.from,
+                to: t.to,
+                time: t.departure,
+                type: 'Express',
+                price: Math.floor(Math.random() * 5000 + 1500)
+            }));
+            renderTrains();
+            document.getElementById('trains').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (trainsData.length === 0) showToast('No trains found for this search.', 'info');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            const dateStr = today.toISOString().split('T')[0];
+            const dp = document.getElementById('train-date-picker');
+            if (dp) { dp.value = dateStr; dp.min = dateStr; }
+            const cd = document.getElementById('current-date-display');
+            if (cd) cd.textContent = today.toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            renderTrains();
+
+            const sel = document.getElementById('train-select');
+            if (sel) {
+                sel.addEventListener('change', (e) => {
+                    const id = e.target.value;
+                    if (!id) {
+                        document.getElementById('from-station').value = '';
+                        document.getElementById('to-station').value = '';
+                        document.getElementById('price-summary').innerText = 'N/A';
+                        document.getElementById('seats-summary').innerText = 'N/A';
+                        return;
+                    }
+                    const t = findTrainById(id);
+                    if (t) {
+                        document.getElementById('from-station').value = t.from || '';
+                        document.getElementById('to-station').value = t.to || '';
+                        document.getElementById('price-summary').innerText = t.estimatedPrice || 'PKR N/A';
+                        const seats = (t.ac1||0) + (t.ac2||0) + (t.ac3||0) + (t.sleeper||0) + (t.general||0);
+                        document.getElementById('seats-summary').innerText = seats > 0 ? seats + ' seats' : 'N/A';
+                    }
+                });
+            }
+
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('open');
+                    const icon = menuBtn.querySelector('i');
+                    if (mobileMenu.classList.contains('open')) {
+                        icon.className = 'fa-solid fa-xmark';
+                    } else {
+                        icon.className = 'fa-solid fa-bars';
+                    }
+                });
+                mobileMenu.querySelectorAll('a[href^="#"]').forEach(a => {
+                    a.addEventListener('click', () => {
+                        mobileMenu.classList.remove('open');
+                        menuBtn.querySelector('i').className = 'fa-solid fa-bars';
+                    });
+                });
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+            initReviewsCarousel();
+        });
+    </script>
+    <section id="services" class="py-10 md:py-14 bg-white border-y border-pr-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-8 reveal">
+                <span class="inline-flex items-center gap-1.5 text-[11px] text-pr-blue font-semibold uppercase tracking-widest mb-2">
+                    <span class="w-6 h-px bg-pr-blue"></span> Services <span class="w-6 h-px bg-pr-blue"></span>
+                </span>
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-pr-navy">Quick Services</h2>
+            </div>
+            <div class="grid grid-cols-3 md:grid-cols-6 gap-2 sm:gap-4 mb-14 reveal">
+                <a href="#" class="svc-box flex flex-col items-center p-3 sm:p-5 rounded-xl border border-pr-border text-center bg-white group">
+                    <div class="svc-icon w-10 h-10 sm:w-12 sm:h-12 bg-pr-paleblue rounded-xl flex items-center justify-center mb-2 sm:mb-3 transition-all duration-300 group-hover:scale-110">
+                        <i class="fa-solid fa-magnifying-glass text-pr-blue text-[13px] sm:text-[15px] transition-colors"></i>
+                    </div>
+                    <span class="text-[10px] sm:text-[12px] font-medium text-pr-text">Train Search</span>
+                </a>
+                <a href="#" class="svc-box flex flex-col items-center p-3 sm:p-5 rounded-xl border border-pr-border text-center bg-white group">
+                    <div class="svc-icon w-10 h-10 sm:w-12 sm:h-12 bg-pr-paleblue rounded-xl flex items-center justify-center mb-2 sm:mb-3 transition-all duration-300 group-hover:scale-110">
+                        <i class="fa-solid fa-ticket text-pr-blue text-[13px] sm:text-[15px] transition-colors"></i>
+                    </div>
+                    <span class="text-[10px] sm:text-[12px] font-medium text-pr-text">Book Ticket</span>
+                </a>
+                <a href="#" class="svc-box flex flex-col items-center p-3 sm:p-5 rounded-xl border border-pr-border text-center bg-white group">
+                    <div class="svc-icon w-10 h-10 sm:w-12 sm:h-12 bg-pr-paleblue rounded-xl flex items-center justify-center mb-2 sm:mb-3 transition-all duration-300 group-hover:scale-110">
+                        <i class="fa-solid fa-barcode text-pr-blue text-[13px] sm:text-[15px] transition-colors"></i>
+                    </div>
+                    <span class="text-[10px] sm:text-[12px] font-medium text-pr-text">PNR Status</span>
+                </a>
+                <a href="#" class="svc-box flex flex-col items-center p-3 sm:p-5 rounded-xl border border-pr-border text-center bg-white group">
+                    <div class="svc-icon w-10 h-10 sm:w-12 sm:h-12 bg-pr-paleblue rounded-xl flex items-center justify-center mb-2 sm:mb-3 transition-all duration-300 group-hover:scale-110">
+                        <i class="fa-solid fa-map-location-dot text-pr-blue text-[13px] sm:text-[15px] transition-colors"></i>
+                    </div>
+                    <span class="text-[10px] sm:text-[12px] font-medium text-pr-text">Live Tracking</span>
+                </a>
+                <a href="#" class="svc-box flex flex-col items-center p-3 sm:p-5 rounded-xl border border-pr-border text-center bg-white group">
+                    <div class="svc-icon w-10 h-10 sm:w-12 sm:h-12 bg-pr-paleblue rounded-xl flex items-center justify-center mb-2 sm:mb-3 transition-all duration-300 group-hover:scale-110">
+                        <i class="fa-solid fa-utensils text-pr-blue text-[13px] sm:text-[15px] transition-colors"></i>
+                    </div>
+                    <span class="text-[10px] sm:text-[12px] font-medium text-pr-text">Catering</span>
+                </a>
+                <a href="#" class="svc-box flex flex-col items-center p-3 sm:p-5 rounded-xl border border-pr-border text-center bg-white group">
+                    <div class="svc-icon w-10 h-10 sm:w-12 sm:h-12 bg-pr-paleblue rounded-xl flex items-center justify-center mb-2 sm:mb-3 transition-all duration-300 group-hover:scale-110">
+                        <i class="fa-solid fa-circle-question text-pr-blue text-[13px] sm:text-[15px] transition-colors"></i>
+                    </div>
+                    <span class="text-[10px] sm:text-[12px] font-medium text-pr-text">Help</span>
+                </a>
+            </div>
+
+            <div class="text-center mb-8 reveal">
+                <span class="inline-flex items-center gap-1.5 text-[11px] text-pr-orange font-semibold uppercase tracking-widest mb-2">
+                    <span class="w-6 h-px bg-pr-orange"></span> Why Us <span class="w-6 h-px bg-pr-orange"></span>
+                </span>
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-pr-navy">Why Choose Trainify</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 reveal">
+                <div class="p-5 sm:p-6 bg-pr-iceblue/40 border border-pr-border rounded-2xl hover:border-pr-blue hover:shadow-lg hover:shadow-blue-50 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 mb-4 bg-pr-blue/10 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-pr-blue text-lg"></i>
+                    </div>
+                    <h3 class="text-[15px] font-bold text-pr-navy mb-2">Supreme Safety</h3>
+                    <p class="text-pr-muted text-[12px] leading-relaxed">State-of-the-art signaling and round-the-clock security across all routes.</p>
+                </div>
+                <div class="p-5 sm:p-6 bg-pr-lightorange/20 border border-pr-border rounded-2xl hover:border-pr-orange hover:shadow-lg hover:shadow-orange-50 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 mb-4 bg-pr-orange/10 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-bolt text-pr-orange text-lg"></i>
+                    </div>
+                    <h3 class="text-[15px] font-bold text-pr-navy mb-2">Express Speed</h3>
+                    <p class="text-pr-muted text-[12px] leading-relaxed">Modern locomotives delivering significantly reduced travel times.</p>
+                </div>
+                <div class="p-5 sm:p-6 bg-pr-iceblue/40 border border-pr-border rounded-2xl hover:border-pr-blue hover:shadow-lg hover:shadow-blue-50 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 mb-4 bg-pr-blue/10 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-crown text-pr-blue text-lg"></i>
+                    </div>
+                    <h3 class="text-[15px] font-bold text-pr-navy mb-2">Royal Comfort</h3>
+                    <p class="text-pr-muted text-[12px] leading-relaxed">Ergonomic seating, climate control, and premium dining cars.</p>
+                </div>
+                <div class="p-5 sm:p-6 bg-pr-lightgreen/20 border border-pr-border rounded-2xl hover:border-pr-green hover:shadow-lg hover:shadow-green-50 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-12 h-12 mb-4 bg-pr-green/10 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-wallet text-pr-green text-lg"></i>
+                    </div>
+                    <h3 class="text-[15px] font-bold text-pr-navy mb-2">Best Value</h3>
+                    <p class="text-pr-muted text-[12px] leading-relaxed">Competitive pricing with multiple class options for every budget.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="fleet" class="py-10 md:py-14 bg-pr-gray">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-8 reveal">
+                <span class="inline-flex items-center gap-1.5 text-[11px] text-pr-blue font-semibold uppercase tracking-widest mb-2">
+                    <span class="w-6 h-px bg-pr-blue"></span> Fleet <span class="w-6 h-px bg-pr-blue"></span>
+                </span>
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-pr-navy">Premium Trains</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-12 reveal">
+                <div class="train-card rounded-2xl overflow-hidden">
+                    <div class="flex flex-col sm:flex-row">
+                        <div class="sm:w-2/5 h-44 sm:h-auto overflow-hidden">
+                            <img src="~/images/trainify.png" alt="Business Class" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
+                        </div>
+                        <div class="sm:w-3/5 p-5 sm:p-6 flex flex-col justify-between">
+                            <div>
+                                <span class="px-3 py-1 bg-pr-iceblue text-pr-blue rounded-full text-[10px] font-bold uppercase tracking-wider">Business Class</span>
+                                <h3 class="text-lg font-serif font-bold text-pr-navy mt-3 mb-2">Executive Suite</h3>
+                                <p class="text-pr-muted text-[12px] leading-relaxed">Reclining seats with extra legroom, personal entertainment, and gourmet meals.</p>
+                            </div>
+                            <div class="flex justify-between items-center mt-4 pt-4 border-t border-pr-border/50 gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-pr-blue font-bold text-xl">PKR 8,500</span>
+                                    <span class="text-pr-light text-[11px]">+</span>
+                                </div>
+                                <button onclick="triggerBookingCheck()" class="btn-outline-blue px-4 sm:px-5 py-2.5 rounded-xl text-[12px] font-medium flex-shrink-0">Select</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="train-card rounded-2xl overflow-hidden">
+                    <div class="flex flex-col sm:flex-row">
+                        <div class="sm:w-2/5 h-44 sm:h-auto overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=2940&auto=format&fit=crop" alt="Economy Class" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
+                        </div>
+                        <div class="sm:w-3/5 p-5 sm:p-6 flex flex-col justify-between">
+                            <div>
+                                <span class="px-3 py-1 bg-pr-lightorange text-pr-darkorange rounded-full text-[10px] font-bold uppercase tracking-wider">Economy</span>
+                                <h3 class="text-lg font-serif font-bold text-pr-navy mt-3 mb-2">Standard Coach</h3>
+                                <p class="text-pr-muted text-[12px] leading-relaxed">Comfortable AC seating, perfect for budget-conscious travelers.</p>
+                            </div>
+                            <div class="flex justify-between items-center mt-4 pt-4 border-t border-pr-border/50 gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-pr-blue font-bold text-xl">PKR 1,500</span>
+                                    <span class="text-pr-light text-[11px]">+</span>
+                                </div>
+                                <button onclick="triggerBookingCheck()" class="btn-outline-blue px-4 sm:px-5 py-2.5 rounded-xl text-[12px] font-medium flex-shrink-0">Select</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mb-6 reveal">
+                <span class="inline-flex items-center gap-1.5 text-[11px] text-pr-orange font-semibold uppercase tracking-widest mb-2">
+                    <span class="w-6 h-px bg-pr-orange"></span> Routes <span class="w-6 h-px bg-pr-orange"></span>
+                </span>
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-pr-navy">Popular Routes</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 reveal" id="popular-routes">
+                @if (__popular != null && __popular.Any())
+                {
+                    @foreach (var r in __popular)
+                    {
+                        <a href="#" class="train-card rounded-xl p-4 flex items-center gap-3.5 group">
+                            <div class="w-10 h-10 bg-pr-paleblue rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-pr-blue transition-colors duration-300">
+                                <i class="fa-solid fa-arrow-right-arrow-left text-pr-blue text-[11px] group-hover:text-white transition-colors duration-300"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[13px] font-bold text-pr-navy group-hover:text-pr-blue transition-colors truncate">@r.From → @r.To</div>
+                                <div class="text-[11px] text-pr-muted whitespace-nowrap">@r.Count train@(r.Count > 1 ? "s" : "") available</div>
+                            </div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="text-pr-muted text-sm col-span-full text-center py-8">No popular routes available.</div>
+                }
+            </div>
+        </div>
+    </section>
+    <section id="reviews" class="py-10 md:py-14 bg-white border-y border-pr-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            @{
+                var __feedbacks = _db.Feedbacks
+                .OrderByDescending(f => f.CreatedAt)
+                .Take(9)
+                .ToList();
+                var __feedbacksJson = System.Text.Json.JsonSerializer.Serialize(__feedbacks.Select(f => new
+                {
+                    name = f.Name,
+                    rating = f.Rating,
+                    message = f.Message,
+                    date = f.CreatedAt.ToString("MMM dd, yyyy")
+                }));
+            }
+
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4 reveal">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] text-pr-orange font-semibold uppercase tracking-widest mb-2">
+                        <span class="w-6 h-px bg-pr-orange"></span> Reviews <span class="w-6 h-px bg-pr-orange"></span>
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-serif font-bold text-pr-navy">Passenger Stories</h2>
+                </div>
+                <button onclick="openFeedbackModal()"
+                        class="btn-outline-blue text-[12px] px-4 py-2.5 rounded-xl font-medium whitespace-nowrap w-full sm:w-auto justify-center">
+                    <i class="fa-solid fa-comment-dots text-[11px]"></i>
+                    Leave Feedback
+                </button>
+            </div>
+
+            <div class="relative overflow-hidden reveal" id="reviews-carousel">
+                <div id="reviews-track" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 transition-opacity duration-500 ease-in-out">
+                    <div class="col-span-full text-center py-10">
+                        <div class="w-10 h-10 mx-auto border-2 border-pr-border border-t-pr-blue rounded-full animate-spin"></div>
+                    </div>
+                </div>
+                <div id="reviews-dots" class="flex items-center justify-center gap-2 mt-6 flex-wrap"></div>
+            </div>
+        </div>
+    </section>
+    <section id="contact" class="py-10 md:py-14 bg-pr-gray">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-8 reveal">
+                <span class="inline-flex items-center gap-1.5 text-[11px] text-pr-blue font-semibold uppercase tracking-widest mb-2">
+                    <span class="w-6 h-px bg-pr-blue"></span> Contact <span class="w-6 h-px bg-pr-blue"></span>
+                </span>
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-pr-navy">Get In Touch</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 reveal">
+                <div class="bg-white rounded-2xl border border-pr-border p-6 text-center hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-4 bg-pr-iceblue rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-phone text-pr-blue text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-pr-navy text-[15px] mb-2">Call Us</h3>
+                    <p class="text-pr-muted text-[13px]">0313-022-96-21</p>
+                    <p class="text-pr-light text-[11px] mt-1">Mon–Sat, 8AM–10PM</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-pr-border p-6 text-center hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-4 bg-pr-lightorange rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-envelope text-pr-orange text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-pr-navy text-[15px] mb-2">Email Us</h3>
+                    <p class="text-pr-muted text-[13px] break-all">info@trainify.gov.pk</p>
+                    <p class="text-pr-light text-[11px] mt-1">Response within 24 hours</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-pr-border p-6 text-center hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-4 bg-pr-lightgreen rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-location-dot text-pr-green text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-pr-navy text-[15px] mb-2">Visit Us</h3>
+                    <p class="text-pr-muted text-[13px]">Railway Headquarters, Lahore</p>
+                    <p class="text-pr-light text-[11px] mt-1">Open for public inquiries</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="content-scroller">
+        @RenderBody()
+    </div>
+    <footer class="site-footer pt-12 pb-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <a asp-controller="Home" asp-action="Index" class="footer-brand">
+                        <i class="fa-solid fa-train mr-2 text-pr-orange text-lg"></i>
+                        Train<span class="text-pr-orange">ify</span>
+                    </a>
+                    <p class="footer-text">Pakistan's premier e-ticketing platform for railway travel. Book, track, and manage your journeys with ease.</p>
+                    <div class="social-icons">
+                        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="footer-title">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home"><i class="fa-solid fa-chevron-right"></i> Home</a></li>
+                        <li><a href="#trains"><i class="fa-solid fa-chevron-right"></i> Train Schedule</a></li>
+                        <li><a href="#services"><i class="fa-solid fa-chevron-right"></i> Services</a></li>
+                        <li><a href="#fleet"><i class="fa-solid fa-chevron-right"></i> Fleet</a></li>
+                        <li><a href="#contact"><i class="fa-solid fa-chevron-right"></i> Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> FAQ</a></li>
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> Cancellation Policy</a></li>
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> Refund Policy</a></li>
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> Terms & Conditions</a></li>
+                        <li><a href="#"><i class="fa-solid fa-chevron-right"></i> Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Contact Info</h4>
+                    <div class="contact-info-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>Railway HQ, Mall Road, Lahore, Pakistan</span>
+                    </div>
+                    <div class="contact-info-item">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>0313-022-96-21</span>
+                    </div>
+                    <div class="contact-info-item mb-0">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span>info@trainify.gov.pk</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom flex flex-col sm:flex-row justify-between items-center gap-3">
+                <p class="text-white/35 text-[11px]">&copy; 2026 Trainify — Railways E-Ticketing. All rights reserved.</p>
+                <div class="flex items-center gap-4 text-white/35 text-[11px] justify-center">
+                    <a href="#" class="hover:text-white/60 transition-colors">Terms</a>
+                    <span>·</span>
+                    <a href="#" class="hover:text-white/60 transition-colors">Privacy</a>
+                    <span>·</span>
+                    <a href="#" class="hover:text-white/60 transition-colors">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="feedbackModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-[9999] modal-backdrop p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden modal-content max-h-[90vh] overflow-y-auto">
+            <div class="bg-pr-darkblue flex justify-between items-center px-5 sm:px-6 py-4 sticky top-0">
+                <h2 class="text-white font-semibold text-[15px] flex items-center gap-2">
+                    <i class="fa-solid fa-comment-dots text-pr-midblue text-[13px]"></i>
+                    Leave Feedback
+                </h2>
+                <button onclick="closeFeedbackModal()" class="text-white/40 hover:text-white text-lg transition-colors w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/10 flex-shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form asp-controller="Feedback" asp-action="Create" method="post" class="p-5 sm:p-6 space-y-4">
+                @Html.AntiForgeryToken()
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-pr-muted mb-2 uppercase tracking-wider">Name</label>
+                    <input type="text" name="Name" required class="si w-full px-4 py-2.5 rounded-lg text-[13px]" placeholder="Your full name">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-pr-muted mb-2 uppercase tracking-wider">Email <span class="text-pr-light font-normal normal-case">(optional)</span></label>
+                    <input type="email" name="Email" class="si w-full px-4 py-2.5 rounded-lg text-[13px]" placeholder="your@email.com">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-pr-muted mb-2 uppercase tracking-wider">Rating</label>
+                    <select name="Rating" required class="si w-full px-4 py-2.5 rounded-lg text-[13px]">
+                        <option value="">Select Rating</option>
+                        <option value="5">⭐⭐⭐⭐⭐ — Excellent</option>
+                        <option value="4">⭐⭐⭐⭐ — Good</option>
+                        <option value="3">⭐⭐⭐ — Average</option>
+                        <option value="2">⭐⭐ — Below Average</option>
+                        <option value="1">⭐ — Poor</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-pr-muted mb-2 uppercase tracking-wider">Message</label>
+                    <textarea name="Message" required rows="4" class="si w-full px-4 py-2.5 rounded-lg text-[13px] resize-none" placeholder="Share your travel experience..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-blue w-full py-3 px-4 rounded-xl text-[13px] font-semibold tracking-wide shadow-lg shadow-blue-200/40">
+                    <i class="fa-solid fa-paper-plane text-[11px]"></i> Submit Feedback
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="authModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-[9999] modal-backdrop p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden modal-content">
+            <div class="bg-pr-darkblue flex justify-between items-center px-5 sm:px-6 py-4">
+                <h2 class="text-white font-semibold text-[15px]">Login Required</h2>
+                <button onclick="closeAuthModal()" class="text-white/40 hover:text-white text-lg transition-colors w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/10 flex-shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 text-center">
+                <div class="w-16 h-16 mx-auto mb-4 bg-pr-lightorange rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-lock text-pr-orange text-2xl"></i>
+                </div>
+                <p class="text-pr-text font-semibold text-[15px] mb-2">Please login to continue</p>
+                <p class="text-pr-muted text-[13px] mb-6">You need an account to book tickets on Trainify.</p>
+                <div class="flex flex-col gap-3">
+                    <a asp-action="Login" asp-controller="Auth" class="btn-blue w-full py-3 px-4 rounded-xl text-[13px] font-semibold">Login</a>
+                    <a asp-action="Register" asp-controller="Auth" class="btn-orange w-full py-3 px-4 rounded-xl text-[13px] font-semibold">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            const icons = {
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info',
+                error: 'fa-circle-xmark'
+            };
+            const colors = {
+                success: '#2e7d32',
+                warning: '#f57c00',
+                info: '#1565c0',
+                error: '#c62828'
+            };
+            toast.style.borderLeftColor = colors[type] || colors.success;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}" style="color:${colors[type] || colors.success}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function openFeedbackModal() {
+            const m = document.getElementById('feedbackModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            requestAnimationFrame(() => m.classList.add('show'));
+        }
+        function closeFeedbackModal() {
+            const m = document.getElementById('feedbackModal');
+            m.classList.remove('show');
+            setTimeout(() => { m.classList.add('hidden'); m.classList.remove('flex'); }, 300);
+        }
+        document.getElementById('feedbackModal')?.addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeFeedbackModal();
+        });
+
+        function openAuthModal() {
+            const m = document.getElementById('authModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            requestAnimationFrame(() => m.classList.add('show'));
+        }
+        function closeAuthModal() {
+            const m = document.getElementById('authModal');
+            m.classList.remove('show');
+            setTimeout(() => { m.classList.add('hidden'); m.classList.remove('flex'); }, 300);
+        }
+        document.getElementById('authModal')?.addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeAuthModal();
+        });
+
+        function initReviewsCarousel() {
+            const __feedbacks = @Html.Raw(__feedbacksJson);
+            const track = document.getElementById('reviews-track');
+            const dotsContainer = document.getElementById('reviews-dots');
+            if (!track || !dotsContainer || !__feedbacks || __feedbacks.length === 0) {
+                if (track) track.innerHTML = '<div class="col-span-full text-center py-10 text-pr-muted text-[14px]">No reviews yet. Be the first to share your experience!</div>';
+                return;
+            }
+
+            const perPage = window.innerWidth >= 768 ? 3 : 1;
+            const totalPages = Math.ceil(__feedbacks.length / perPage);
+            let currentPage = 0;
+
+            function renderStars(rating) {
+                let s = '';
+                for (let i = 0; i < 5; i++) {
+                    s += `<i class="fa-solid fa-star text-[10px] ${i < rating ? 'text-pr-gold' : 'text-pr-border'}"></i>`;
+                }
+                return s;
+            }
+
+            function renderPage(page) {
+                const start = page * perPage;
+                const pageItems = __feedbacks.slice(start, start + perPage);
+                track.style.opacity = '0';
+                setTimeout(() => {
+                    track.innerHTML = pageItems.map(f => `
+                        <div class="bg-pr-gray border border-pr-border rounded-2xl p-5">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 bg-pr-blue rounded-full flex items-center justify-center text-white font-bold text-[13px] flex-shrink-0">
+                                    ${(f.name || 'U').charAt(0).toUpperCase()}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-pr-navy text-[13px] truncate">${f.name || 'Anonymous'}</div>
+                                    <div class="flex items-center gap-1 mt-0.5">${renderStars(f.rating || 0)}</div>
+                                </div>
+                                <span class="ml-auto text-[10px] text-pr-light flex-shrink-0">${f.date || ''}</span>
+                            </div>
+                            <p class="text-pr-muted text-[12px] leading-relaxed">"${f.message || ''}"</p>
+                        </div>
+                    `).join('');
+                    track.style.opacity = '1';
+                }, 250);
+            }
+
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalPages; i++) {
+                const dot = document.createElement('button');
+                dot.className = `h-2.5 rounded-full transition-all duration-300 ${i === 0 ? 'bg-pr-blue w-7' : 'bg-pr-border hover:bg-pr-light w-2.5'}`;
+                dot.setAttribute('aria-label', `Page ${i + 1}`);
+                dot.addEventListener('click', () => {
+                    currentPage = i;
+                    renderPage(i);
+                    dotsContainer.querySelectorAll('button').forEach((d, idx) => {
+                        d.className = `h-2.5 rounded-full transition-all duration-300 ${idx === i ? 'bg-pr-blue w-7' : 'bg-pr-border hover:bg-pr-light w-2.5'}`;
+                    });
+                });
+                dotsContainer.appendChild(dot);
+            }
+
+            renderPage(0);
+
+            if (totalPages > 1) {
+                setInterval(() => {
+                    currentPage = (currentPage + 1) % totalPages;
+                    renderPage(currentPage);
+                    dotsContainer.querySelectorAll('button').forEach((d, idx) => {
+                        d.className = `h-2.5 rounded-full transition-all duration-300 ${idx === currentPage ? 'bg-pr-blue w-7' : 'bg-pr-border hover:bg-pr-light w-2.5'}`;
+                    });
+                }, 6000);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeFeedbackModal();
+                closeAuthModal();
+            }
+        });
+    </script>
+</body>
+</html>

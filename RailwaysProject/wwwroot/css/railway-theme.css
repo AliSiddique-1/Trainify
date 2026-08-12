@@ -1,0 +1,113 @@
+/* Railways Project Global Theme */
+
+:root {
+    --railway-primary: #1a237e; /* Navy Blue */
+    --railway-secondary: #fdd835; /* Signal Yellow */
+    --railway-accent: #e53935; /* Alert Red */
+    --railway-light: #f5f5f5; /* Light Grey Background */
+    --railway-dark: #212121; /* Dark Text */
+    --railway-text-light: #ffffff; /* White Text */
+    --railway-gradient: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+}
+
+body {
+    background-color: var(--railway-light);
+    color: var(--railway-dark);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Navbar Customization */
+.navbar {
+    background: var(--railway-gradient);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+    color: var(--railway-secondary) !important;
+    font-weight: bold;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.8) !important;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--railway-secondary) !important;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--railway-primary);
+    border-color: var(--railway-primary);
+}
+
+.btn-primary:hover {
+    background-color: #0d1658;
+    border-color: #0d1658;
+}
+
+.btn-secondary {
+    background-color: var(--railway-secondary);
+    border-color: var(--railway-secondary);
+    color: var(--railway-dark);
+}
+
+.btn-secondary:hover {
+    background-color: #fbc02d;
+    border-color: #fbc02d;
+    color: var(--railway-dark);
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    background-color: white;
+    border-bottom: 2px solid var(--railway-primary);
+    font-weight: bold;
+    color: var(--railway-primary);
+}
+
+/* Footer */
+footer {
+    background-color: var(--railway-primary);
+    color: rgba(255,255,255,0.7) !important;
+}
+
+footer a {
+    color: var(--railway-secondary) !important;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* Dashboard Specifics */
+.dashboard-stat {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--railway-primary);
+}
+
+.welcome-banner {
+    background: var(--railway-gradient);
+    color: white;
+    padding: 2rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}

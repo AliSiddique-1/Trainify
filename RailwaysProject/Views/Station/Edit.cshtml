@@ -1,0 +1,361 @@
+﻿@model RailwaysProject.Models.Station
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Station";
+}
+
+<style>
+    .card {
+        border: 1px solid var(--pr-border);
+        transition: box-shadow 0.2s ease;
+    }
+
+        .card:hover {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+    .dash-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pr-muted);
+        text-decoration: none !important;
+        padding: 8px 18px;
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        background: #fff;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .dash-btn-back:hover {
+            color: var(--pr-blue);
+            border-color: var(--pr-blue);
+            background: var(--pr-paleblue);
+        }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i {
+            color: var(--pr-orange);
+        }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: 8px !important;
+        font-size: 13px;
+        transition: all 0.2s;
+        color-scheme: light;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 3px rgba(237, 108, 2, 0.1) !important;
+            outline: none !important;
+        }
+
+    .dash-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--pr-muted);
+        margin-bottom: 6px;
+    }
+
+    .dash-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 0 26px;
+        height: 44px;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(237, 108, 2, 0.25);
+    }
+
+        .dash-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(237, 108, 2, 0.4);
+            color: #fff;
+        }
+
+        .dash-btn-submit:active {
+            transform: translateY(0);
+        }
+
+    .dash-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #fff;
+        color: var(--pr-muted);
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        padding: 0 22px;
+        height: 44px;
+        text-decoration: none !important;
+        transition: all 0.2s;
+    }
+
+        .dash-btn-cancel:hover {
+            background: var(--pr-iceblue);
+            border-color: var(--pr-light);
+            color: var(--pr-text);
+        }
+
+
+    @@media (max-width: 991px) {
+        .col-lg-4 {
+            order: -1;
+        }
+
+            .col-lg-4 .d-flex.flex-column {
+                flex-direction: row !important;
+                flex-wrap: wrap;
+                gap: 12px !important;
+            }
+
+            .col-lg-4 .card {
+                flex: 1 1 calc(50% - 6px);
+                min-width: 200px;
+            }
+    }
+
+    @@media (max-width: 767px) {
+    }
+
+    @@media (max-width: 575px) {
+        .col-lg-4 .d-flex.flex-column {
+            flex-direction: column !important;
+        }
+
+        .col-lg-4 .card {
+            flex: 1 1 100%;
+        }
+
+        .d-flex.flex-wrap.gap-2.justify-content-end {
+            flex-direction: column;
+        }
+
+        .dash-btn-submit,
+        .dash-btn-cancel {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .dash-input {
+            height: 42px !important;
+            padding-left: 38px !important;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Edit <span style="color:var(--pr-orange);">Station</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-regular fa-calendar me-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")
+            </p>
+        </div>
+        <a asp-action="Index" class="dash-btn-back">
+            <i class="fa-solid fa-arrow-left"></i> BACK TO LIST
+        </a>
+    </div>
+
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" style="border-radius:8px;font-size:13px;padding:10px 16px;border:none;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>@TempData["Err"]</span>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card" style="border-radius:12px;overflow:hidden;">
+                <div class="d-flex align-items-center gap-3 p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div style="width:42px;height:42px;background:var(--pr-lightorange);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-pen-to-square" style="color:var(--pr-orange);font-size:17px;"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">Station Details</h6>
+                        <p class="mb-0" style="font-size:11px;color:var(--pr-muted);">Modify the fields below and save changes</p>
+                    </div>
+                </div>
+
+                <form method="post" asp-action="Edit" class="p-3 p-md-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="StationId" value="@Model.StationId" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="dash-label">Station Code <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-hashtag"></i>
+                                <input name="StationCode" value="@Model.StationCode" required class="form-control dash-input" placeholder="e.g. LHR" autocomplete="off" style="text-transform:uppercase;" maxlength="5">
+                            </div>
+                            <span style="font-size:10px;color:var(--pr-light);margin-top:4px;display:block;">Max 5 chars, uppercase only</span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="dash-label">Station Name <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-train-subway"></i>
+                                <input name="StationName" value="@Model.StationName" required class="form-control dash-input" placeholder="e.g. Lahore Junction" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="dash-label">Division Name <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-sitemap"></i>
+                                <input name="DivisionName" value="@Model.DivisionName" required class="form-control dash-input" placeholder="e.g. Lahore Division" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div style="background:var(--pr-iceblue);border:1px solid var(--pr-border);border-radius:10px;padding:14px 16px;">
+                                <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:8px;">Live Preview</div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="width:44px;height:44px;background:var(--pr-blue);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                        <span id="previewCode" style="font-weight:700;font-size:16px;color:#fff;font-family:'Playfair Display',serif;">@Model.StationCode</span>
+                                    </div>
+                                    <div style="min-width:0;">
+                                        <div id="previewName" class="fw-semibold text-truncate" style="font-size:14px;color:var(--pr-navy);">@Model.StationName</div>
+                                        <div id="previewDiv" style="font-size:11px;color:var(--pr-muted);">
+                                            <i class="fa-solid fa-sitemap" style="font-size:9px;margin-right:4px;"></i>@Model.DivisionName
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-3 d-flex flex-wrap gap-2 justify-content-end">
+                            <a asp-action="Index" class="dash-btn-cancel">
+                                <i class="fa-solid fa-xmark"></i> Cancel
+                            </a>
+                            <button type="submit" class="dash-btn-submit">
+                                <i class="fa-solid fa-check"></i> UPDATE STATION
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="d-flex flex-column gap-3">
+                <div class="card" style="border-radius:12px;overflow:hidden;">
+                    <div class="p-3 p-md-4" style="background:linear-gradient(135deg, var(--pr-navy) 0%, #1a237e 100%);position:relative;">
+                        <div style="position:absolute;top:0;right:0;width:120px;height:100%;background:radial-gradient(circle at 100% 0%, rgba(237,108,2,0.15), transparent 70%);pointer-events:none;"></div>
+                        <div class="d-flex justify-content-between align-items-start gap-3" style="position:relative;">
+                            <div>
+                                <div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:8px;">Current Record</div>
+                                <div style="font-size:36px;font-weight:800;color:#fff;font-family:'Playfair Display',serif;line-height:1;letter-spacing:1px;">@Model.StationCode</div>
+                            </div>
+                            <div style="width:44px;height:44px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="fa-solid fa-map-location-dot" style="font-size:18px;color:var(--pr-orange);"></i>
+                            </div>
+                        </div>
+                        <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);">
+                            <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:4px;">@Model.StationName</div>
+                            <div style="font-size:12px;color:rgba(255,255,255,0.5);">
+                                <i class="fa-solid fa-sitemap" style="font-size:10px;margin-right:4px;"></i> @Model.DivisionName
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex">
+                        <div class="flex-fill text-center py-3" style="border-right:1px solid var(--pr-border);">
+                            <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:0.8px;font-weight:600;">Status</div>
+                            <div class="d-flex align-items-center justify-content-center gap-1 mt-1">
+                                <span style="width:6px;height:6px;border-radius:50%;background:#2e7d32;display:inline-block;"></span>
+                                <span style="font-size:12px;font-weight:700;color:#2e7d32;">Active</span>
+                            </div>
+                        </div>
+                        <div class="flex-fill text-center py-3">
+                            <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:0.8px;font-weight:600;">ID</div>
+                            <div style="font-size:13px;font-weight:700;color:var(--pr-navy);margin-top:2px;">#@Model.StationId</div>
+                        </div>
+                    </div>
+                </div>
+
+              
+                <div class="card" style="border-radius:12px;border-left:3px solid var(--pr-blue);overflow:hidden;">
+                    <div class="p-3 p-md-4">
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div style="width:36px;height:36px;background:var(--pr-paleblue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="fa-solid fa-lightbulb" style="color:var(--pr-blue);font-size:15px;"></i>
+                            </div>
+                            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:14px;">Edit Guidelines</h6>
+                        </div>
+                        <ul style="list-style:none;padding:0;margin:0;font-size:12px;color:var(--pr-muted);line-height:1.6;">
+                            <li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;">
+                                <i class="fa-solid fa-circle-check" style="color:#2e7d32;font-size:10px;margin-top:5px;flex-shrink:0;"></i>
+                                Station codes must be <strong style="color:var(--pr-navy);">unique</strong> across the system
+                            </li>
+                            <li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;">
+                                <i class="fa-solid fa-circle-check" style="color:#2e7d32;font-size:10px;margin-top:5px;flex-shrink:0;"></i>
+                                Use standard abbreviations (LHR, KHI, NDS)
+                            </li>
+                            <li style="display:flex;align-items:flex-start;gap:8px;">
+                                <i class="fa-solid fa-circle-check" style="color:#2e7d32;font-size:10px;margin-top:5px;flex-shrink:0;"></i>
+                                Division name controls <strong style="color:var(--pr-navy);">regional grouping</strong>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelector('input[name="StationCode"]').addEventListener('input', function () {
+        document.getElementById('previewCode').textContent = this.value.toUpperCase() || '?';
+    });
+    document.querySelector('input[name="StationName"]').addEventListener('input', function () {
+        document.getElementById('previewName').textContent = this.value || 'Station Name';
+    });
+    document.querySelector('input[name="DivisionName"]').addEventListener('input', function () {
+        document.getElementById('previewDiv').innerHTML = '<i class="fa-solid fa-sitemap" style="font-size:9px;margin-right:4px;"></i>' + (this.value || 'Division');
+    });
+</script>

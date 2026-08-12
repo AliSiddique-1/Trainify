@@ -1,0 +1,45 @@
+﻿@model List<RailwaysProject.Models.Station>
+
+<h3>🚉 Station Master</h3>
+
+@if (ViewBag.Err != null)
+{
+    <p style="color:red">@ViewBag.Err</p>
+}
+
+<form method="post" asp-controller="Station" asp-action="Create">
+    @Html.AntiForgeryToken()
+
+    <input name="StationCode" placeholder="Code" required />
+    <input name="StationName" placeholder="Name" required />
+    <input name="DivisionName" placeholder="Division" required />
+
+    <button type="submit">Add</button>
+</form>
+
+<hr />
+
+<table border="1">
+    <tr>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Division</th>
+        <th>Action</th>
+    </tr>
+
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td>@s.StationCode</td>
+            <td>@s.StationName</td>
+            <td>@s.DivisionName</td>
+            <td>
+                <a asp-controller="Station"
+                   asp-action="Delete"
+                   asp-route-id="@s.StationId">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    }
+</table>

@@ -1,0 +1,603 @@
+﻿@model List<RailwaysProject.Models.DayMaster>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Day Master";
+
+    int totalTrains = Model.Count();
+    int mon = Model.Count(x => x.Monday);
+    int tue = Model.Count(x => x.Tuesday);
+    int wed = Model.Count(x => x.Wednesday);
+    int thu = Model.Count(x => x.Thursday);
+    int fri = Model.Count(x => x.Friday);
+    int sat = Model.Count(x => x.Saturday);
+    int sun = Model.Count(x => x.Sunday);
+
+    var days = new Dictionary<string, int> { { "Mon", mon }, { "Tue", tue }, { "Wed", wed }, { "Thu", thu }, { "Fri", fri }, { "Sat", sat }, { "Sun", sun } };
+    string busiestDay = days.OrderByDescending(x => x.Value).First().Key;
+    int maxVal = days.Max(x => x.Value);
+    int totalTrips = mon + tue + wed + thu + fri + sat + sun;
+}
+
+<style>
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        padding: 16px;
+        transition: box-shadow 0.2s ease;
+    }
+
+        .stat-card:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+    .stat-icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .stat-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        line-height: 1.2;
+    }
+
+    .card {
+        border: 1px solid var(--pr-border);
+        transition: box-shadow 0.2s ease;
+    }
+
+        .card:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i:first-child {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i:first-child {
+            color: var(--pr-orange);
+        }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: 8px !important;
+        font-size: 13px;
+        transition: all 0.2s;
+        color-scheme: light;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 3px rgba(237,108,2,0.1) !important;
+            outline: none !important;
+        }
+
+    .dash-select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        cursor: pointer;
+        padding-right: 40px !important;
+    }
+
+    .select-arrow {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--pr-light);
+        font-size: 10px;
+        pointer-events: none;
+        z-index: 2;
+        transition: color 0.2s;
+    }
+
+    .dash-input-wrap:focus-within .select-arrow {
+        color: var(--pr-orange);
+    }
+
+    .dash-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--pr-muted);
+        margin-bottom: 6px;
+    }
+
+    .days-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .day-checkbox {
+        display: none;
+    }
+
+    .day-chip-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 18px;
+        background: var(--pr-iceblue);
+        border: 1.5px solid var(--pr-border);
+        border-radius: 30px;
+        color: var(--pr-muted);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        user-select: none;
+    }
+
+        .day-chip-label:hover {
+            border-color: var(--pr-orange);
+            color: var(--pr-orange);
+        }
+
+    .day-checkbox:checked + .day-chip-label {
+        background: var(--pr-orange);
+        color: #fff;
+        border-color: var(--pr-orange);
+        font-weight: 700;
+        box-shadow: 0 3px 12px rgba(237,108,2,0.3);
+    }
+
+    .dash-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 0 26px;
+        height: 44px;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(237,108,2,0.25);
+    }
+
+        .dash-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(237,108,2,0.4);
+            color: #fff;
+        }
+
+        .dash-btn-submit:active {
+            transform: translateY(0);
+        }
+
+    .dash-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+
+        .dash-btn i {
+            font-size: 12px;
+        }
+
+        .dash-btn.del {
+            background: var(--pr-lightred);
+            color: var(--pr-red);
+            border: 1px solid rgba(198,40,40,0.1);
+        }
+
+            .dash-btn.del:hover {
+                background: var(--pr-red);
+                color: #fff;
+                border-color: var(--pr-red);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(198,40,40,0.25);
+            }
+
+    .dash-tbl-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-tbl-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    #dayTable th {
+        background: var(--pr-iceblue);
+        color: var(--pr-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    #dayTable td {
+        padding: 14px;
+        border-bottom: 1px solid var(--pr-border);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    #dayTable tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        #dayTable tbody tr:hover td {
+            background: var(--pr-iceblue);
+        }
+
+    @@media (max-width: 991px) {
+        .col-lg-5 {
+            order: -1;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .stat-value {
+            font-size: 1.15rem !important;
+        }
+
+        .stat-icon-box {
+            width: 32px !important;
+            height: 32px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .stat-card {
+            padding: 12px;
+        }
+
+        #dayTable td {
+            padding: 12px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .days-container {
+            gap: 6px;
+        }
+
+        .day-chip-label {
+            padding: 7px 14px;
+            font-size: 11px;
+        }
+
+        .dash-btn-submit {
+            width: 100%;
+            justify-content: center;
+        }
+
+        #dayTable td {
+            padding: 10px 12px;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Schedule <span style="color:var(--pr-orange);">Master</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-regular fa-calendar me-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-orange);">
+                <div class="stat-icon-box" style="background:var(--pr-lightorange);">
+                    <i class="fa-solid fa-train" style="color:var(--pr-orange);font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Active Trains</div>
+                <div class="stat-value">@totalTrains</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-blue);">
+                <div class="stat-icon-box" style="background:var(--pr-paleblue);">
+                    <i class="fa-solid fa-calendar-check" style="color:var(--pr-blue);font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Busiest Day</div>
+                <div class="stat-value" style="color:var(--pr-blue);">@busiestDay</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #2e7d32;">
+                <div class="stat-icon-box" style="background:#e8f5e9;">
+                    <i class="fa-solid fa-arrows-spin" style="color:#2e7d32;font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Total Trips/Wk</div>
+                <div class="stat-value">@totalTrips</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #f57c00;">
+                <div class="stat-icon-box" style="background:#fff8e1;">
+                    <i class="fa-solid fa-chart-pie" style="color:#f57c00;font-size:14px;"></i>
+                </div>
+                <div class="stat-label">Utilization</div>
+                <div class="stat-value">@(totalTrains > 0 ? Math.Round(((double)totalTrips / (totalTrains * 7)) * 100) : 0)%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-7">
+            <div class="card" style="border-radius:12px;overflow:hidden;">
+                <div class="d-flex align-items-center gap-3 p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div style="width:42px;height:42px;background:var(--pr-lightorange);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-circle-plus" style="color:var(--pr-orange);font-size:17px;"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">Configure Train</h6>
+                        <p class="mb-0" style="font-size:11px;color:var(--pr-muted);">Set weekly operating days</p>
+                    </div>
+                </div>
+
+                <form asp-controller="DayMaster" asp-action="Create" method="post" class="p-3 p-md-4">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="dash-label">Select Train <span style="color:var(--pr-red);">*</span></label>
+                        <div class="dash-input-wrap">
+                            <i class="fa-solid fa-train"></i>
+                            <select name="TrainId" class="form-select dash-input dash-select" required>
+                                <option value="" disabled selected>-- Choose Train --</option>
+                                @if (ViewBag.Trains != null)
+                                {
+                                    foreach (var t in ViewBag.Trains)
+                                    {
+                                        <option value="@t.TrainId">@t.TrainName (@t.TrainNo)</option>
+                                    }
+                                }
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="dash-label">Operating Days <span style="color:var(--pr-red);">*</span></label>
+                        <div class="days-container">
+                            @foreach (var day in new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" })
+                            {
+                                <div>
+                                    <input type="checkbox" name="@day" value="true" id="chk_@day" class="day-checkbox">
+                                    <label for="chk_@day" class="day-chip-label">@day.Substring(0, 3)</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="dash-btn-submit">
+                            <i class="fa-solid fa-floppy-disk"></i> SAVE SCHEDULE
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card" style="border-radius:12px;overflow:hidden;height:100%;">
+                <div class="d-flex align-items-center gap-3 p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div style="width:42px;height:42px;background:var(--pr-paleblue);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-chart-bar" style="color:var(--pr-blue);font-size:17px;"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">Weekly Traffic</h6>
+                        <p class="mb-0" style="font-size:11px;color:var(--pr-muted);">Trains per day</p>
+                    </div>
+                </div>
+
+                <div class="p-3 p-md-4">
+                    @if (maxVal > 0)
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var d in new[] { new { K = "MON", V = mon }, new { K = "TUE", V = tue }, new { K = "WED", V = wed }, new { K = "THU", V = thu }, new { K = "FRI", V = fri }, new { K = "SAT", V = sat }, new { K = "SUN", V = sun } })
+                            {
+                                var pct = maxVal > 0 ? Math.Round((double)d.V / maxVal * 100) : 0;
+                                var isMax = d.V == maxVal;
+                                <div class="d-flex align-items-center gap-3">
+                                    <span style="width:30px;font-size:11px;font-weight:700;color:var(--pr-muted);text-align:right;flex-shrink:0;">@d.K</span>
+                                    <div style="flex:1;height:8px;background:var(--pr-iceblue);border-radius:4px;overflow:hidden;">
+                                        <div style="height:100%;width:@pct%;background:@(isMax ? "linear-gradient(90deg, var(--pr-orange), #e65100)" : "var(--pr-blue)");border-radius:4px;transition:width 0.6s ease;"></div>
+                                    </div>
+                                    <span style="width:28px;font-size:12px;font-weight:700;color:@(isMax ? "var(--pr-orange)" : "var(--pr-navy)");text-align:right;flex-shrink:0;">@d.V</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3" style="border-top:1px solid var(--pr-border);font-size:10px;color:var(--pr-light);">
+                            <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--pr-orange);margin-right:4px;"></span>Peak</span>
+                            <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--pr-blue);margin-right:4px;"></span>Regular</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fa-solid fa-chart-simple" style="font-size:28px;color:var(--pr-light);"></i>
+                            <p class="mt-2 mb-0" style="color:var(--pr-muted);font-size:13px;">No data yet</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="border-radius:12px;overflow:hidden;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;white-space:nowrap;">
+                <i class="fa-solid fa-table-list me-2" style="color:var(--pr-orange);"></i>Active Configurations
+            </h6>
+            <div style="background:#fff;border:1.5px solid var(--pr-border);border-radius:30px;padding:6px 14px;display:flex;align-items:center;gap:8px;flex:1 1 180px;max-width:260px;">
+                <i class="fa-solid fa-magnifying-glass" style="color:var(--pr-light);font-size:12px;flex-shrink:0;"></i>
+                <input type="text" id="dayInput" onkeyup="filterDayTable()" placeholder="Search train..."
+                       style="background:transparent;border:none;color:var(--pr-text);outline:none;width:100%;font-size:13px;">
+            </div>
+        </div>
+
+        <div class="dash-tbl-scroll">
+            <table class="table mb-0" id="dayTable" style="min-width:680px;">
+                <thead>
+                    <tr>
+                        <th style="padding-left:16px;">TRAIN</th>
+                        <th class="text-center">MON</th>
+                        <th class="text-center">TUE</th>
+                        <th class="text-center">WED</th>
+                        <th class="text-center">THU</th>
+                        <th class="text-center">FRI</th>
+                        <th class="text-center">SAT</th>
+                        <th class="text-center" style="color:var(--pr-orange);">SUN</th>
+                        <th class="text-center">DAYS</th>
+                        <th class="text-end" style="padding-right:16px;">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            var dayCount = new[] { item.Monday, item.Tuesday, item.Wednesday, item.Thursday, item.Friday, item.Saturday, item.Sunday }.Count(x => x);
+                            <tr data-name="@item.Train?.TrainName?.ToLower()">
+                                <td style="padding-left:16px;">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div style="width:34px;height:34px;background:var(--pr-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <i class="fa-solid fa-train" style="color:#fff;font-size:12px;"></i>
+                                        </div>
+                                        <div style="min-width:0;">
+                                            <div class="fw-semibold text-truncate" style="font-size:13px;color:var(--pr-navy);">@item.Train?.TrainName</div>
+                                            <div style="font-size:11px;color:var(--pr-muted);font-family:monospace;">#@item.Train?.TrainNo</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                @foreach (var val in new[] { item.Monday, item.Tuesday, item.Wednesday, item.Thursday, item.Friday, item.Saturday, item.Sunday })
+                                {
+                                    <td class="text-center">
+                                        @if (val)
+                                        {
+                                            <i class="fa-solid fa-circle-check" style="color:var(--pr-green);font-size:15px;"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa-regular fa-circle" style="color:var(--pr-light);font-size:15px;"></i>
+                                        }
+                                    </td>
+                                }
+                                <td class="text-center">
+                                    <span style="display:inline-block;background:var(--pr-iceblue);border:1px solid var(--pr-border);padding:2px 10px;border-radius:6px;font-size:12px;font-weight:700;color:var(--pr-navy);font-family:monospace;">@dayCount/7</span>
+                                </td>
+                                <td class="text-end" style="padding-right:16px;">
+                                    <form asp-action="Delete" asp-controller="DayMaster" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="dash-btn del" title="Delete"
+                                                onclick="return confirm('Delete this schedule?')">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fa-solid fa-calendar-xmark" style="font-size:32px;color:var(--pr-light);"></i>
+                <p class="mt-2 mb-0" style="color:var(--pr-muted);font-size:13px;">No schedules configured yet.</p>
+            </div>
+        }
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center px-3 px-md-4 py-3 gap-2" style="border-top:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                <span style="font-size:11px;color:var(--pr-muted);font-weight:600;">
+                    Showing <strong style="color:var(--pr-navy);">@Model.Count</strong> configuration@(Model.Count != 1 ? "s" : "")
+                </span>
+                <div class="d-flex align-items-center gap-1" style="font-size:11px;color:var(--pr-muted);">
+                    <i class="fa-solid fa-circle-check" style="font-size:9px;color:var(--pr-green);"></i>
+                    <span style="width:7px;height:7px;border-radius:50%;background:var(--pr-green);display:inline-block;"></span> Active
+                    <span style="margin:0 4px;">·</span>
+                    <i class="fa-regular fa-circle" style="font-size:9px;color:var(--pr-light);"></i>
+                    <span style="width:7px;height:7px;border-radius:50%;background:var(--pr-light);display:inline-block;"></span> Off
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function filterDayTable() {
+        var q = document.getElementById("dayInput").value.toLowerCase();
+        var rows = document.querySelectorAll("#dayTable tbody tr");
+        for (var i = 0; i < rows.length; i++) {
+            var n = rows[i].getAttribute("data-name") || "";
+            rows[i].style.display = n.indexOf(q) !== -1 ? "" : "none";
+        }
+    }
+</script>
+

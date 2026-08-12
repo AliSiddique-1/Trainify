@@ -1,0 +1,621 @@
+﻿    @{
+        Layout = "_PassengerLayout";
+        ViewData["Title"] = "Search Train";
+    }
+
+<style>
+    .text-accent {
+        color: var(--pr-orange) !important;
+    }
+
+    .st-layout {
+        display: flex;
+        gap: 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+        align-items: flex-start;
+    }
+
+    .st-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .st-sidebar {
+        width: 300px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        position: sticky;
+        top: 80px;
+    }
+
+    .st-hero-card {
+        background: var(--pr-card);
+        border: 1.5px solid var(--pr-border);
+        border-radius: var(--radius-lg);
+        padding: 50px 44px 44px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+        .st-hero-card::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -60px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(245,124,0,0.06), transparent 70%);
+            pointer-events: none;
+        }
+
+    .st-hero-icon {
+        width: 68px;
+        height: 68px;
+        background: var(--pr-lightorange);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 22px;
+        position: relative;
+        z-index: 1;
+    }
+
+        .st-hero-icon i {
+            font-size: 26px;
+            color: var(--pr-orange);
+        }
+
+    .st-hero-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .st-hero-sub {
+        color: var(--pr-muted);
+        margin-bottom: 32px;
+        font-size: 0.92rem;
+        position: relative;
+        z-index: 1;
+        line-height: 1.5;
+    }
+
+    .st-form {
+        position: relative;
+        z-index: 1;
+    }
+
+    .st-form-group {
+        margin-bottom: 22px;
+    }
+
+    .st-label {
+        display: block;
+        color: var(--pr-muted);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .st-input-wrap {
+        position: relative;
+    }
+
+        .st-input-wrap > i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 16px;
+            z-index: 2;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .st-input-wrap:focus-within > i {
+            color: var(--pr-orange);
+        }
+
+    .st-input {
+        padding-left: 50px !important;
+        height: 52px !important;
+        font-size: 0.95rem !important;
+        color-scheme: light;
+    }
+
+        .st-input::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+    .st-hint {
+        color: var(--pr-muted) !important;
+        font-size: 0.78rem;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .st-hint i {
+            color: var(--pr-blue);
+            font-size: 12px;
+        }
+
+    .st-submit-btn {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: linear-gradient(135deg, var(--pr-orange), var(--pr-darkorange));
+        color: #fff !important;
+        border: none;
+        border-radius: var(--radius) !important;
+        font-weight: 700;
+        font-size: 0.88rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 15px 24px;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(245,124,0,0.25);
+    }
+
+        .st-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(245,124,0,0.4);
+            color: #fff !important;
+        }
+
+        .st-submit-btn:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 2px 8px rgba(245,124,0,0.3);
+        }
+
+    .st-card {
+        background: var(--pr-card);
+        border: 1.5px solid var(--pr-border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .st-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pr-orange), var(--pr-blue));
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .st-card:hover {
+            border-color: var(--pr-midblue);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+
+            .st-card:hover::before {
+                opacity: 1;
+            }
+
+    .st-card-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        margin-bottom: 14px;
+    }
+
+    .st-card-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--pr-navy);
+        margin-bottom: 14px;
+    }
+
+    .st-card-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .st-card-list li {
+            color: var(--pr-text);
+            font-size: 0.84rem;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--pr-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            line-height: 1.4;
+        }
+
+            .st-card-list li:last-child {
+                border-bottom: none;
+            }
+
+            .st-card-list li i {
+                font-size: 6px;
+                flex-shrink: 0;
+            }
+
+    .st-help-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+        .st-help-row:last-child {
+            border-bottom: none;
+        }
+
+    .st-help-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        background: var(--pr-iceblue);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        color: var(--pr-orange);
+    }
+
+    .st-help-label {
+        font-size: 0.7rem;
+        color: var(--pr-muted);
+        line-height: 1.2;
+    }
+
+    .st-help-value {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--pr-navy);
+        line-height: 1.2;
+    }
+
+    @@media (max-width: 991.98px) {
+        .st-layout {
+            flex-direction: column;
+        }
+
+        .st-sidebar {
+            width: 100%;
+            flex-direction: row;
+            position: static;
+        }
+
+        .st-card {
+            flex: 1;
+            min-width: 240px;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .st-hero-card {
+            padding: 36px 24px 30px;
+        }
+
+        .st-hero-title {
+            font-size: 1.4rem;
+        }
+
+        .st-hero-sub {
+            font-size: 0.86rem;
+            margin-bottom: 26px;
+        }
+
+        .st-hero-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+        }
+
+            .st-hero-icon i {
+                font-size: 22px;
+            }
+
+        .st-input {
+            height: 48px !important;
+            font-size: 0.9rem !important;
+        }
+
+        .st-submit-btn {
+            padding: 14px 20px;
+            font-size: 0.84rem;
+        }
+
+        .st-sidebar {
+            flex-direction: column;
+        }
+
+        .st-card {
+            min-width: unset;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .st-hero-card {
+            padding: 28px 18px 24px;
+        }
+
+        .st-hero-title {
+            font-size: 1.2rem;
+        }
+
+        .st-hero-sub {
+            font-size: 0.82rem;
+            margin-bottom: 22px;
+        }
+
+        .st-hero-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+        }
+
+            .st-hero-icon i {
+                font-size: 19px;
+            }
+
+        .st-label {
+            font-size: 0.68rem;
+        }
+
+        .st-input {
+            height: 46px !important;
+            font-size: 0.88rem !important;
+            padding-left: 44px !important;
+        }
+
+        .st-input-wrap > i {
+            left: 15px;
+            font-size: 14px;
+        }
+
+        .st-submit-btn {
+            padding: 13px 18px;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .st-hint {
+            font-size: 0.74rem;
+            margin-top: 8px;
+        }
+
+            .st-hint i {
+                font-size: 11px;
+            }
+
+        .st-card {
+            padding: 18px;
+        }
+
+        .st-card-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 14px;
+        }
+
+        .st-card-title {
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .st-card-list li {
+            font-size: 0.8rem;
+            padding: 7px 0;
+        }
+
+        .st-help-icon {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            font-size: 12px;
+        }
+
+        .st-help-value {
+            font-size: 0.82rem;
+        }
+    }
+
+    @@media (max-width: 399.98px) {
+        .st-hero-card {
+            padding: 22px 14px 20px;
+        }
+
+        .st-hero-title {
+            font-size: 1.05rem;
+        }
+
+        .st-hero-sub {
+            font-size: 0.78rem;
+            margin-bottom: 18px;
+        }
+
+        .st-hero-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+            .st-hero-icon i {
+                font-size: 16px;
+            }
+
+        .st-input {
+            height: 44px !important;
+            font-size: 0.84rem !important;
+            padding-left: 40px !important;
+        }
+
+        .st-input-wrap > i {
+            left: 13px;
+            font-size: 13px;
+        }
+
+        .st-submit-btn {
+            padding: 12px 16px;
+            font-size: 0.78rem;
+        }
+
+        .st-hint {
+            font-size: 0.7rem;
+            margin-top: 6px;
+        }
+
+        .st-card {
+            padding: 16px;
+        }
+
+        .st-card-icon {
+            width: 34px;
+            height: 34px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .st-card-title {
+            font-size: 0.88rem;
+            margin-bottom: 10px;
+        }
+
+        .st-card-list li {
+            font-size: 0.76rem;
+            gap: 8px;
+            padding: 6px 0;
+        }
+
+        .st-help-icon {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            font-size: 11px;
+        }
+
+        .st-help-value {
+            font-size: 0.78rem;
+        }
+    }
+</style>
+
+    <div class="container-fluid px-3 px-md-4 py-4 animate-fade-in">
+        <div class="st-layout">
+
+            <div class="st-main">
+                <div class="st-hero-card">
+                    <div class="st-hero-icon">
+                        <i class="fa-solid fa-train"></i>
+                    </div>
+                    <h2 class="st-hero-title">Find Your <span class="text-accent">Journey</span></h2>
+                    <p class="st-hero-sub">Select your travel date to discover available trains and schedules.</p>
+
+                    <form asp-controller="Passenger" asp-action="SearchTrain" method="post" class="st-form">
+                        <div class="st-form-group">
+                            <label class="st-label">Journey Date</label>
+                            <div class="st-input-wrap">
+                                <i class="fa-regular fa-calendar"></i>
+                            <input type="date"
+                                   name="journeyDate"
+                                   class="form-control st-input"
+                                   value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   max="@DateTime.Today.AddDays(90).ToString("yyyy-MM-dd")"
+                                   required />
+                        </div>
+                            <small class="st-hint">
+                                <i class="fa-solid fa-circle-info me-1"></i> You can book up to 90 days in advance.
+                            </small>
+                        </div>
+
+                        <button type="submit" class="st-submit-btn">
+                            <i class="fa-solid fa-magnifying-glass"></i> Search Availability
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="st-sidebar">
+
+                <div class="st-card st-card-anim" style="animation-delay: 0.15s;">
+                    <div class="st-card-icon" style="background:var(--pr-lightorange);">
+                        <i class="fa-solid fa-book-open" style="color:var(--pr-orange);"></i>
+                    </div>
+                    <h5 class="st-card-title">Booking Guidelines</h5>
+                    <ul class="st-card-list">
+                        <li><i class="fa-solid fa-circle" style="color:var(--pr-orange);font-size:6px;"></i> ID Card is mandatory for travel</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--pr-orange);font-size:6px;"></i> Arrive 30 mins before departure</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--pr-orange);font-size:6px;"></i> Tickets are non-transferable</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--pr-orange);font-size:6px;"></i> Check weather before travel</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--pr-blue);font-size:6px;"></i> Cancellation rules apply per class</li>
+                    </ul>
+                </div>
+
+                <div class="st-card st-card-anim" style="animation-delay: 0.3s;">
+                    <div class="st-card-icon" style="background:var(--pr-paleblue);">
+                        <i class="fa-solid fa-headset" style="color:var(--pr-blue);"></i>
+                    </div>
+                    <h5 class="st-card-title">Need Help?</h5>
+
+                    <div class="st-help-row">
+                        <div class="st-help-icon">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div>
+                            <div class="st-help-label">Helpline</div>
+                            <div class="st-help-value">+92 300 1234567</div>
+                        </div>
+                    </div>
+
+                    <div class="st-help-row">
+                        <div class="st-help-icon">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div>
+                            <div class="st-help-label">Email</div>
+                            <div class="st-help-value">support@@trainify.com</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="st-card st-card-anim" style="animation-delay: 0.45s;">
+                    <div class="st-card-icon" style="background:var(--pr-lightgreen);">
+                        <i class="fa-solid fa-clock-rotate-left" style="color:var(--pr-green);"></i>
+                    </div>
+                    <h5 class="st-card-title">Quick Info</h5>
+                    <ul class="st-card-list">
+                        <li><i class="fa-solid fa-circle" style="color:var(--pr-green);font-size:6px;"></i> Booking opens 120 days ahead</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--pr-green);font-size:6px;"></i> Tatkal quota available</li>
+                        <li><i class="fa-solid fa-circle" style="color:var(--pr-green);font-size:6px;"></i> Waitlist option on full trains</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>

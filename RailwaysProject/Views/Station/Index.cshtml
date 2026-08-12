@@ -1,0 +1,527 @@
+﻿@model List<RailwaysProject.Models.Station>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Station Master";
+}
+<style>
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        padding: 16px;
+        transition: box-shadow 0.2s ease;
+    }
+
+        .stat-card:hover {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+    .card {
+        border: 1px solid var(--pr-border);
+        transition: box-shadow 0.2s ease;
+    }
+
+        .card:hover {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i {
+            color: var(--pr-orange);
+        }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: 8px !important;
+        font-size: 13px;
+        transition: all 0.2s;
+        color-scheme: light;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 3px rgba(237, 108, 2, 0.1) !important;
+            outline: none !important;
+        }
+
+    .dash-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--pr-muted);
+        margin-bottom: 6px;
+    }
+
+    .dash-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 12px 26px;
+        height: 44px;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(237, 108, 2, 0.25);
+    }
+
+        .dash-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(237, 108, 2, 0.4);
+            color: #fff;
+        }
+
+        .dash-btn-submit:active {
+            transform: translateY(0);
+        }
+
+    .dash-tbl-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pr-border) transparent;
+    }
+
+        .dash-tbl-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dash-tbl-scroll::-webkit-scrollbar-thumb {
+            background: var(--pr-border);
+            border-radius: 3px;
+        }
+
+    #stationTable th {
+        background: var(--pr-iceblue);
+        color: var(--pr-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    #stationTable td {
+        padding: 14px 14px;
+        border-bottom: 1px solid var(--pr-border);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    #stationTable tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        #stationTable tbody tr:hover td {
+            background: var(--pr-iceblue);
+        }
+
+    .dash-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+
+        .dash-btn i {
+            font-size: 12px;
+        }
+
+        .dash-btn.edit {
+            background: var(--pr-paleblue);
+            color: var(--pr-blue);
+            border: 1px solid rgba(21, 101, 192, 0.1);
+        }
+
+            .dash-btn.edit:hover {
+                background: var(--pr-blue);
+                color: #fff;
+                border-color: var(--pr-blue);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(21, 101, 192, 0.25);
+            }
+
+        .dash-btn.del {
+            background: var(--pr-lightred);
+            color: var(--pr-red);
+            border: 1px solid rgba(198, 40, 40, 0.1);
+        }
+
+            .dash-btn.del:hover {
+                background: var(--pr-red);
+                color: #fff;
+                border-color: var(--pr-red);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(198, 40, 40, 0.25);
+            }
+
+
+    @@media (max-width: 991px) {
+        .col-lg-7 .row.g-3 .col-sm-6 {
+            flex: 0 0 calc(50% - 6px);
+            max-width: calc(50% - 6px);
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .stat-card div[style*="font-size:1.3rem"] {
+            font-size: 1.15rem !important;
+        }
+
+        .stat-card div[style*="width:38px"] {
+            width: 32px !important;
+            height: 32px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .stat-card {
+            padding: 12px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .dash-btn-submit {
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .dash-input {
+            height: 42px !important;
+            padding-left: 38px !important;
+        }
+
+        #stationTable td {
+            padding: 10px 12px;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+                Station <span style="color:var(--pr-orange);">Master</span>
+            </h4>
+            <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+                <i class="fa-regular fa-calendar me-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")
+            </p>
+        </div>
+        <a asp-action="Create" asp-controller="TrainSchedule" class="btn btn-primary" style="font-size:13px;padding:8px 18px;white-space:nowrap;">
+            <i class="fa-solid fa-route me-2"></i>MANAGE ROUTES
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-orange);">
+                <div style="width:38px;height:38px;background:var(--pr-lightorange);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                    <i class="fa-solid fa-train-subway" style="color:var(--pr-orange);font-size:14px;"></i>
+                </div>
+                <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:2px;">Total Stations</div>
+                <div style="font-size:1.3rem;font-weight:700;color:var(--pr-navy);line-height:1.2;">@(Model?.Count ?? 0)</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid var(--pr-blue);">
+                <div style="width:38px;height:38px;background:var(--pr-paleblue);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                    <i class="fa-solid fa-sitemap" style="color:var(--pr-blue);font-size:14px;"></i>
+                </div>
+                <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:2px;">Divisions</div>
+                <div style="font-size:1.3rem;font-weight:700;color:var(--pr-navy);line-height:1.2;">@(Model?.Select(x => x.DivisionName).Distinct().Count() ?? 0)</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #2e7d32;">
+                <div style="width:38px;height:38px;background:#e8f5e9;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                    <i class="fa-solid fa-circle-check" style="color:#2e7d32;font-size:14px;"></i>
+                </div>
+                <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:2px;">Active</div>
+                <div style="font-size:1.3rem;font-weight:700;color:var(--pr-navy);line-height:1.2;">@(Model?.Count ?? 0)</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card" style="border-left:3px solid #f57c00;">
+                <div style="width:38px;height:38px;background:#fff8e1;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                    <i class="fa-solid fa-map-location-dot" style="color:#f57c00;font-size:14px;"></i>
+                </div>
+                <div style="font-size:10px;color:var(--pr-light);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:2px;">Network</div>
+                <div style="font-size:1.1rem;font-weight:700;color:var(--pr-navy);line-height:1.2;">Trainify Railways</div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" style="border-radius:8px;font-size:13px;padding:10px 16px;border:none;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>@TempData["Err"]</span>
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="card" style="border-radius:12px;overflow:hidden;">
+                <div class="d-flex align-items-center gap-3 p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <div style="width:42px;height:42px;background:var(--pr-lightorange);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-circle-plus" style="color:var(--pr-orange);font-size:17px;"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">Add Station</h6>
+                        <p class="mb-0" style="font-size:11px;color:var(--pr-muted);">Register new infrastructure</p>
+                    </div>
+                </div>
+
+                <form asp-action="Create" method="post" class="p-3 p-md-4">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="dash-label">Station Code <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-hashtag"></i>
+                                <input name="StationCode" class="form-control dash-input" placeholder="e.g. LHR" required autocomplete="off" style="text-transform:uppercase;" maxlength="5">
+                            </div>
+                            <span style="font-size:10px;color:var(--pr-light);margin-top:4px;display:block;">Max 5 chars</span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="dash-label">Station Name <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-train-subway"></i>
+                                <input name="StationName" class="form-control dash-input" placeholder="e.g. Lahore Junction" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="dash-label">Division <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-sitemap"></i>
+                                <input name="DivisionName" class="form-control dash-input" placeholder="e.g. Lahore Division" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="dash-btn-submit w-100">
+                                <i class="fa-solid fa-plus"></i> REGISTER STATION
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="row g-3 h-100">
+                <div class="col-sm-6">
+                    <div class="card h-100" style="border-radius:12px;border-left:3px solid var(--pr-blue);overflow:hidden;">
+                        <div class="p-4 p-md-4">
+                            <div class="d-flex align-items-start gap-3 mb-2">
+                                <div style="width:36px;height:36px;background:var(--pr-paleblue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-circle-info" style="color:var(--pr-blue);font-size:15px;"></i>
+                                </div>
+                                <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:14px;">Naming Guide</h6>
+                            </div>
+                            <p style="font-size:12px;color:var(--pr-muted);line-height:2.5;margin:0;">
+                                Use <strong style="color:var(--pr-navy);">official railway codes</strong> (KHI, LHR, MQM). Codes are permanent and used across the booking system.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="card h-100" style="border-radius:12px;border-left:3px solid #2e7d32;overflow:hidden;">
+                        <div class="p-4 p-md-4">
+                            <div class="d-flex align-items-start gap-3 mb-2">
+                                <div style="width:36px;height:36px;background:#e8f5e9;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-shield-halved" style="color:#2e7d32;font-size:15px;"></i>
+                                </div>
+                                <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:14px;">Data Integrity</h6>
+                            </div>
+                            <p style="font-size:12px;color:var(--pr-muted);line-height:2.5;margin:0;">
+                                Stations linked to active schedules <strong style="color:var(--pr-navy);">cannot be deleted</strong>. Remove schedule stops first.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card" style="border-radius:12px;overflow:hidden;">
+                        <div class="p-3 p-md-4">
+                            <h6 class="fw-bold mb-3" style="font-size:14px;font-family:'Playfair Display',serif;">
+                                <i class="fa-solid fa-chart-pie me-2" style="color:var(--pr-orange);font-size:13px;"></i>Division Breakdown
+                            </h6>
+                            <div class="d-flex flex-column gap-2">
+                                @{
+                                    var divisions = Model?.GroupBy(x => x.DivisionName).OrderByDescending(g => g.Count()) ?? Enumerable.Empty<IGrouping<string, RailwaysProject.Models.Station>>();
+                                    var colors = new[] { "var(--pr-orange)", "var(--pr-blue)", "#2e7d32", "#f57c00", "#7b1fa2" };
+                                    var idx = 0;
+                                }
+                                @foreach (var div in divisions)
+                                {
+                                    var pct = Math.Round((double)div.Count() / (Model?.Count ?? 1) * 100);
+                                    var c = colors[idx % colors.Length];
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span style="font-size:12px;color:var(--pr-text);font-weight:500;">@div.Key</span>
+                                            <span style="font-size:11px;color:var(--pr-muted);font-weight:600;">@div.Count() &middot; @pct%</span>
+                                        </div>
+                                        <div style="height:6px;background:var(--pr-iceblue);border-radius:3px;overflow:hidden;">
+                                            <div style="height:100%;width:@pct%;background:@c;border-radius:3px;transition:width 0.4s ease;"></div>
+                                        </div>
+                                    </div>
+                                    idx++;
+                                }
+                                @if (!divisions.Any())
+                                {
+                                    <div class="text-center py-2">
+                                        <span style="font-size:12px;color:var(--pr-light);">No data yet</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="overflow:hidden;border-radius:12px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 p-md-4 gap-3" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+            <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;white-space:nowrap;">
+                <i class="fa-solid fa-train-subway me-2" style="color:var(--pr-orange);"></i>Station Directory
+            </h6>
+            <div style="background:#fff;border:1.5px solid var(--pr-border);border-radius:30px;padding:6px 14px;display:flex;align-items:center;gap:8px;flex:1 1 180px;max-width:280px;">
+                <i class="fa-solid fa-magnifying-glass" style="color:var(--pr-light);font-size:12px;flex-shrink:0;"></i>
+                <input type="text" id="stationInput" onkeyup="filterStations()" placeholder="Search by code, name or division..."
+                       style="background:transparent;border:none;color:var(--pr-text);outline:none;width:100%;font-size:13px;">
+            </div>
+        </div>
+
+        <div class="dash-tbl-scroll">
+            <table class="table mb-0" id="stationTable" style="min-width:600px;">
+                <thead>
+                    <tr>
+                        <th style="padding-left:16px;width:50px;">#</th>
+                        <th>CODE</th>
+                        <th>STATION NAME</th>
+                        <th>DIVISION</th>
+                        <th class="text-end" style="padding-right:16px;">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        var rowNum = 0;
+                        foreach (var s in Model)
+                        {
+                            rowNum++;
+                            <tr>
+                                <td style="padding-left:16px;">
+                                    <span style="font-size:12px;color:var(--pr-light);font-weight:600;font-family:monospace;">@rowNum</span>
+                                </td>
+                                <td>
+                                    <span style="display:inline-block;background:var(--pr-paleblue);color:var(--pr-blue);border:1px solid rgba(21,101,192,0.12);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;font-family:monospace;letter-spacing:0.5px;">@s.StationCode</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div style="width:34px;height:34px;background:var(--pr-lightorange);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <i class="fa-solid fa-location-dot" style="color:var(--pr-orange);font-size:12px;"></i>
+                                        </div>
+                                        <span class="fw-semibold" style="font-size:13px;color:var(--pr-navy);">@s.StationName</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="display:inline-flex;align-items:center;gap:6px;background:var(--pr-iceblue);color:var(--pr-muted);border:1px solid var(--pr-border);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:500;">
+                                        <i class="fa-solid fa-sitemap" style="font-size:9px;"></i>
+                                        @s.DivisionName
+                                    </span>
+                                </td>
+                                <td class="text-end" style="padding-right:16px;">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-action="Edit" asp-route-id="@s.StationId" class="dash-btn edit" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@s.StationId" class="dash-btn del" title="Delete"
+                                           onclick="return confirm('Delete this station?')">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fa-solid fa-map-location-dot" style="font-size:32px;color:var(--pr-light);"></i>
+                <p class="mt-2 mb-0" style="color:var(--pr-muted);font-size:13px;">No stations found.</p>
+            </div>
+        }
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center px-3 px-md-4 py-3 gap-2" style="border-top:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                <span style="font-size:11px;color:var(--pr-muted);font-weight:600;">
+                    Showing <strong style="color:var(--pr-navy);">@Model.Count</strong> station@(Model.Count != 1 ? "s" : "")
+                </span>
+                <div class="d-flex align-items-center gap-1" style="font-size:11px;color:var(--pr-muted);">
+                    <span style="width:7px;height:7px;border-radius:50%;background:#2e7d32;display:inline-block;"></span>
+                    All stations operational
+                </div>
+            </div>
+        }
+    </div>
+
+</div>
+
+<script>
+    function filterStations() {
+        var q = document.getElementById("stationInput").value.toLowerCase();
+        var rows = document.querySelectorAll("#stationTable tbody tr");
+        for (var i = 0; i < rows.length; i++) {
+            var txt = rows[i].innerText.toLowerCase();
+            rows[i].style.display = txt.indexOf(q) !== -1 ? "" : "none";
+        }
+    }
+</script>
+

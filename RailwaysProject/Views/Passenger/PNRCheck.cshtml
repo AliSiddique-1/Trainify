@@ -1,0 +1,1275 @@
+﻿@model RailwaysProject.Models.Reservation
+@{
+    Layout = "_PassengerLayout";
+    ViewData["Title"] = "PNR Inquiry";
+}
+
+<style>
+    .dash-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pr-muted);
+        text-decoration: none !important;
+        padding: 8px 18px;
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        background: #fff;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .dash-btn-back:hover {
+            color: var(--pr-blue);
+            border-color: var(--pr-blue);
+            background: var(--pr-paleblue);
+        }
+
+        .dash-btn-back:active {
+            transform: scale(0.97);
+        }
+
+    .search-group {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i:first-child {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i:first-child {
+            color: var(--pr-orange);
+        }
+
+    .pnr-counter {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10px;
+        color: var(--pr-light);
+        font-weight: 600;
+        font-family: system-ui, sans-serif;
+        letter-spacing: 0;
+        pointer-events: none;
+        transition: color 0.2s;
+    }
+
+        .pnr-counter.typing {
+            color: var(--pr-orange);
+        }
+
+        .pnr-counter.done {
+            color: var(--pr-green);
+        }
+
+    .dash-input {
+        background: #fff !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        padding-right: 50px !important;
+        height: 44px;
+        border-radius: 8px !important;
+        font-size: 13px;
+        transition: all 0.2s;
+        color-scheme: light;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+            font-family: system-ui, sans-serif;
+            letter-spacing: 0;
+            text-transform: none;
+            font-size: 13px;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-orange) !important;
+            box-shadow: 0 0 0 3px rgba(245,108,2,0.1) !important;
+            outline: none !important;
+        }
+
+    .dash-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--pr-orange), #e65100);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        transition: all 0.25s;
+        box-shadow: 0 3px 12px rgba(245,124,0,0.25);
+        cursor: pointer;
+    }
+
+        .dash-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245,124,0,0.4);
+            color: #fff;
+        }
+
+        .dash-btn-submit:active {
+            transform: translateY(0) scale(0.97);
+            filter: brightness(0.9);
+        }
+
+        .dash-btn-submit:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+    .dash-btn-print {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        color: var(--pr-text);
+        border: 1.5px solid var(--pr-border);
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 10px 28px;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+
+        .dash-btn-print:hover {
+            border-color: var(--pr-orange);
+            color: var(--pr-orange);
+            background: var(--pr-lightorange);
+        }
+
+        .dash-btn-print:active {
+            transform: scale(0.97);
+        }
+
+    .mini-info-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+        border: 1px solid var(--pr-border);
+        border-radius: 10px;
+        background: #fff;
+        transition: all 0.2s;
+        height: 100%;
+    }
+
+        .mini-info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .mini-info-card > i {
+            font-size: 18px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--pr-iceblue);
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .mini-info-card strong {
+            display: block;
+            font-size: 12px;
+            color: var(--pr-navy);
+            margin-bottom: 1px;
+        }
+
+        .mini-info-card span {
+            font-size: 10px;
+            color: var(--pr-muted);
+        }
+
+    .ticket-wrapper {
+        background: #fff;
+        border: 1px solid var(--pr-border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        animation: ticketIn 0.4s ease-out;
+    }
+
+    @@keyframes ticketIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .ticket-header {
+        padding: 20px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--pr-navy);
+        gap: 16px;
+    }
+
+    .th-left, .th-right {
+        position: relative;
+        z-index: 1;
+    }
+
+    .ticket-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0 0 4px 0;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .pnr-badge {
+        font-family: 'Courier New', monospace;
+        color: rgba(255,255,255,0.75);
+        font-size: 12px;
+        letter-spacing: 2px;
+        padding: 5px 14px;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 6px;
+        white-space: nowrap;
+        display: inline-block;
+    }
+
+    .ticket-body {
+        padding: 24px;
+    }
+
+    .status-pill-confirmed,
+    .status-pill-waiting,
+    .status-pill-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 16px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .status-pill-confirmed {
+        background: var(--pr-lightgreen);
+        color: var(--pr-green);
+    }
+
+    .status-pill-waiting {
+        background: var(--pr-lightorange);
+        color: var(--pr-darkorange);
+    }
+
+    .status-pill-cancel {
+        background: var(--pr-lightred);
+        color: var(--pr-red);
+    }
+
+    .journey-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .info-item {
+        padding: 14px 16px;
+        background: var(--pr-iceblue);
+        border-radius: 8px;
+        border: 1px solid transparent;
+        transition: all 0.2s;
+    }
+
+        .info-item:hover {
+            border-color: var(--pr-border);
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--pr-light);
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .info-item span {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--pr-navy);
+            line-height: 1.3;
+        }
+
+    .info-class {
+        color: var(--pr-orange) !important;
+    }
+
+    .route-strip {
+        display: flex;
+        align-items: center;
+        padding: 0 4px;
+        margin-bottom: 22px;
+    }
+
+    .rs-node {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .rs-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .rs-dot-from {
+        background: var(--pr-green);
+        box-shadow: 0 0 0 3px var(--pr-lightgreen);
+    }
+
+    .rs-dot-to {
+        background: var(--pr-orange);
+        box-shadow: 0 0 0 3px var(--pr-lightorange);
+    }
+
+    .rs-label strong {
+        display: block;
+        font-size: 14px;
+        color: var(--pr-navy);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .rs-label small {
+        font-size: 9px;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+
+    .rs-label-r {
+        text-align: right;
+    }
+
+    .rs-line-wrap {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        min-width: 50px;
+    }
+
+    .rs-line {
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(to right, var(--pr-green), var(--pr-orange));
+        border-radius: 2px;
+    }
+
+    .rs-train-ico {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 26px;
+        height: 26px;
+        background: #fff;
+        border: 1.5px solid var(--pr-border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--pr-orange);
+        font-size: 10px;
+    }
+
+    .ticket-table-wrap {
+        border: 1px solid var(--pr-border);
+        border-radius: 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin-bottom: 0;
+    }
+
+    .ticket-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+        min-width: 480px;
+    }
+
+        .ticket-table thead th {
+            background: var(--pr-iceblue);
+            color: var(--pr-muted);
+            padding: 11px 14px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--pr-border);
+            white-space: nowrap;
+        }
+
+            .ticket-table thead th:first-child {
+                border-radius: 7px 0 0 0;
+            }
+
+            .ticket-table thead th:last-child {
+                border-radius: 0 7px 0 0;
+            }
+
+        .ticket-table td {
+            padding: 13px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 13px;
+            color: var(--pr-text);
+        }
+
+        .ticket-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+            .ticket-table tbody tr:last-child td:first-child {
+                border-radius: 0 0 0 7px;
+            }
+
+            .ticket-table tbody tr:last-child td:last-child {
+                border-radius: 0 0 7px 0;
+            }
+
+        .ticket-table tbody tr {
+            transition: background 0.15s;
+        }
+
+            .ticket-table tbody tr:hover {
+                background: #fafbfc;
+            }
+
+    .ticket-sno {
+        text-align: center;
+        color: var(--pr-light);
+        font-weight: 600;
+    }
+
+    .ticket-name {
+        font-weight: 600;
+    }
+
+    .ticket-detail {
+        font-size: 12px;
+        color: var(--pr-muted);
+    }
+
+    .ticket-coach {
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        color: var(--pr-navy);
+    }
+
+    .ticket-seat {
+        font-family: 'Courier New', monospace;
+        font-weight: 700;
+        color: var(--pr-orange);
+    }
+
+    .status-pill-mini {
+        padding: 3px 10px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-block;
+    }
+
+    .status-mini-ok {
+        background: var(--pr-lightgreen);
+        color: var(--pr-green);
+    }
+
+    .status-mini-wait {
+        background: var(--pr-lightorange);
+        color: var(--pr-darkorange);
+    }
+
+    .status-mini-cancel {
+        background: var(--pr-lightred);
+        color: var(--pr-red);
+    }
+
+    .ticket-fare {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 24px;
+        background: var(--pr-iceblue);
+        border-radius: 0 0 12px 12px;
+        margin-top: 18px;
+    }
+
+    .ticket-note {
+        font-size: 11px;
+        color: var(--pr-muted);
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .ticket-amount {
+        font-family: 'Playfair Display', serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--pr-navy);
+        line-height: 1;
+    }
+
+    .ticket-fare-label {
+        font-size: 10px;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+    }
+
+    .tear-edge {
+        display: flex;
+        align-items: center;
+        margin: 20px 0 0;
+    }
+
+    .tear-c {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--pr-iceblue);
+        border: 1px solid var(--pr-border);
+        flex-shrink: 0;
+    }
+
+        .tear-c:first-child {
+            margin-left: -9px;
+        }
+
+        .tear-c:last-child {
+            margin-right: -9px;
+        }
+
+    .tear-d {
+        flex: 1;
+        border-top: 2px dashed var(--pr-border);
+    }
+
+    .ticket-terms {
+        display: flex;
+        gap: 24px;
+        margin-top: 20px;
+    }
+
+    .terms-content {
+        flex: 1;
+    }
+
+    .terms-collapse {
+        border: 1px solid var(--pr-border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+        .terms-collapse summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--pr-muted);
+            cursor: pointer;
+            user-select: none;
+            list-style: none;
+            transition: background 0.15s;
+        }
+
+            .terms-collapse summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .terms-collapse summary::after {
+                content: '\f078';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                font-size: 9px;
+                margin-left: auto;
+                color: var(--pr-light);
+                transition: transform 0.25s;
+            }
+
+        .terms-collapse[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        .terms-collapse summary:hover {
+            background: var(--pr-iceblue);
+        }
+
+        .terms-collapse ul {
+            list-style: none;
+            padding: 0 16px 14px;
+            margin: 0;
+            font-size: 11px;
+            color: var(--pr-muted);
+            line-height: 1.7;
+        }
+
+        .terms-collapse li {
+            margin-bottom: 3px;
+            padding-left: 14px;
+            position: relative;
+        }
+
+            .terms-collapse li::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 8px;
+                width: 4px;
+                height: 4px;
+                border-radius: 50%;
+                background: var(--pr-border);
+            }
+
+    .barcode-area {
+        text-align: right;
+        flex-shrink: 0;
+    }
+
+    .barcode-visual {
+        display: inline-block;
+        height: 42px;
+        width: 200px;
+        background: repeating-linear-gradient( to right, var(--pr-navy) 0px, var(--pr-navy) 2px, transparent 2px, transparent 4px, var(--pr-navy) 4px, var(--pr-navy) 5px, transparent 5px, transparent 8px, var(--pr-navy) 8px, var(--pr-navy) 10px, transparent 10px, transparent 11px );
+        border-radius: 2px;
+    }
+
+    .barcode-pnr {
+        display: block;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        letter-spacing: 4px;
+        font-weight: 700;
+        color: var(--pr-navy);
+        margin-top: 6px;
+    }
+
+    .barcode-note {
+        display: block;
+        font-size: 9px;
+        color: var(--pr-light);
+        margin-top: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .ticket-stamp {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 14px;
+        border-top: 1px solid var(--pr-border);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--pr-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @@media (max-width: 991.98px) {
+        .journey-info-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .ticket-terms {
+            flex-direction: column;
+        }
+
+        .barcode-area {
+            text-align: left;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .search-group {
+            flex-direction: column;
+        }
+
+        .dash-btn-submit {
+            width: 100%;
+        }
+
+        .ticket-header {
+            padding: 16px 18px;
+        }
+
+        .ticket-title {
+            font-size: 18px;
+        }
+
+        .pnr-badge {
+            font-size: 10px;
+            padding: 4px 10px;
+        }
+
+        .journey-info-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .info-item {
+            padding: 12px;
+        }
+
+            .info-item span {
+                font-size: 13px;
+            }
+
+        .ticket-body {
+            padding: 16px;
+        }
+
+        .ticket-fare {
+            padding: 14px 18px;
+            flex-direction: column;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .ticket-fare-label {
+            order: -1;
+        }
+
+        .hide-sm {
+            display: none !important;
+        }
+
+        .route-strip {
+            padding: 0;
+        }
+
+        .rs-label strong {
+            font-size: 12px;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .ticket-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .th-right {
+            align-self: center;
+        }
+
+        .ticket-table td {
+            padding: 10px 8px;
+            font-size: 12px;
+        }
+
+        .ticket-table thead th {
+            padding: 9px 8px;
+            font-size: 9px;
+        }
+
+        .ticket-amount {
+            font-size: 22px;
+        }
+
+        .barcode-visual {
+            width: 160px;
+            height: 32px;
+        }
+
+        .barcode-pnr {
+            font-size: 12px;
+            letter-spacing: 3px;
+        }
+
+        .rs-train-ico {
+            display: none;
+        }
+
+        .dash-btn-print {
+            padding: 10px 20px;
+            font-size: 12px;
+        }
+    }
+
+    @@media (max-width: 399.98px) {
+        .ticket-body {
+            padding: 12px;
+        }
+
+        .journey-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ticket-fare {
+            padding: 12px;
+        }
+
+        .route-strip {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0;
+        }
+
+        .rs-line-wrap {
+            min-width: unset;
+            width: 2px;
+            height: 20px;
+            padding: 4px 0;
+        }
+
+        .rs-line {
+            width: 2px !important;
+            height: 100% !important;
+        }
+
+        .rs-label-r {
+            text-align: left;
+        }
+    }
+
+    @@media print {
+        @@page {
+            size: A4;
+            margin: 8mm;
+        }
+
+        *, *::before, *::after {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+            overflow: visible !important;
+        }
+
+        .no-print,
+        .sidebar,
+        .sidebar-footer,
+        .nav-scroll,
+        .mobile-overlay,
+        .top-nav,
+        .top-navbar,
+        .navbar,
+        .nav,
+        .brand-section,
+        .brand-close,
+        .toggle-bar,
+        .footer,
+        footer,
+        .dash-btn-back,
+        .dash-btn-print,
+        .dash-btn-submit,
+        .search-group,
+        .mini-info-card,
+        .toast-container {
+            display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
+            width: 0 !important;
+            overflow: hidden !important;
+            position: fixed !important;
+            left: -9999px !important;
+        }
+
+        .container-fluid > .d-flex:first-of-type {
+            display: none !important;
+            height: 0 !important;
+        }
+
+        .container-fluid > .row:first-of-type {
+            display: none !important;
+            height: 0 !important;
+        }
+
+        .wrapper,
+        .page-wrapper,
+        .content-wrapper,
+        .main-content,
+        [class*="layout"],
+        [class*="sidebar"],
+        [class*="wrapper"] {
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            float: none !important;
+            position: static !important;
+            overflow: visible !important;
+            box-shadow: none !important;
+            border: none !important;
+            background: #fff !important;
+        }
+
+        #printableTicket {
+            display: block !important;
+            position: static !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: #fff !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+            animation: none !important;
+        }
+
+        .ticket-wrapper {
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+        .ticket-header {
+            background: var(--pr-navy) !important;
+        }
+
+        .info-item:hover,
+        .ticket-table tbody tr:hover,
+        .mini-info-card:hover {
+            transform: none !important;
+            box-shadow: none !important;
+            border-color: transparent !important;
+        }
+
+        .back-to-top, .scroll-to-top, .to-top, .go-top, .page-up, .scroll-top {
+            display: none !important;
+        }
+
+        summary::-webkit-details-marker, summary::marker, .terms-collapse summary::after {
+            display: none !important;
+        }
+    }
+</style>
+
+    @if (Model != null)
+    {
+        <div class="row justify-content-center m-4">
+            <div class="col-lg-10 col-xl-9">
+                <div class="ticket-wrapper" id="printableTicket">
+
+                    <div class="ticket-header">
+                        <div class="th-left">
+                            <h2 class="ticket-title">PAKISTAN RAILWAYS</h2>
+                            <div class="pnr-badge">PNR: @Model.PNR</div>
+                        </div>
+                        <div class="th-right">
+                            @if (Model.Status == "Cancelled")
+                            {
+                                <span class="status-pill-cancel"><i class="fa-solid fa-xmark" style="font-size:9px;"></i> Cancelled</span>
+                            }
+                            else if (Model.Status == "Waiting")
+                            {
+                                <span class="status-pill-waiting"><i class="fa-solid fa-clock" style="font-size:9px;"></i> Waiting</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill-confirmed"><i class="fa-solid fa-check" style="font-size:9px;"></i> Confirmed</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="ticket-body">
+
+                        <div class="journey-info-grid">
+                            <div class="info-item">
+                                <label>Train Name</label>
+                                <span>@Model.Train.TrainName</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Train Number</label>
+                                <span style="font-family:monospace;">@Model.Train.TrainNo</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Journey Date</label>
+                                <span>@Model.JourneyDate.ToString("dd MMM yyyy")</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Class</label>
+                                <span class="info-class">@Model.ClasssType</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Departure</label>
+                                <span style="font-family:monospace;">@Model.Train.DepartureTime</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Quota</label>
+                                <span>General</span>
+                            </div>
+                        </div>
+
+                        <div class="route-strip">
+                            <div class="rs-node rs-from">
+                                <div class="rs-dot rs-dot-from"></div>
+                                <div class="rs-label">
+                                    <strong>@Model.Train.RouteFrom</strong>
+                                    <small>Origin</small>
+                                </div>
+                            </div>
+                            <div class="rs-line-wrap">
+                                <div class="rs-line"></div>
+                                <div class="rs-train-ico"><i class="fa-solid fa-train"></i></div>
+                            </div>
+                            <div class="rs-node rs-to">
+                                <div class="rs-dot rs-dot-to"></div>
+                                <div class="rs-label rs-label-r">
+                                    <strong>@Model.Train.RouteTo</strong>
+                                    <small>Destination</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ticket-table-wrap">
+                            <table class="ticket-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:40px;text-align:center;">#</th>
+                                        <th>Passenger Name</th>
+                                        <th class="hide-sm">Age / Gender</th>
+                                        <th style="text-align:center;">Coach</th>
+                                        <th style="text-align:center;">Seat</th>
+                                        <th style="text-align:center;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        int i = 1;
+                                    }
+                                    @foreach (var p in Model.Passengers)
+                                    {
+                                        <tr>
+                                            <td class="ticket-sno">@i</td>
+                                            <td class="ticket-name">@p.Name</td>
+                                            <td class="hide-sm ticket-detail">@p.Age / @p.Gender</td>
+                                            <td class="ticket-coach" style="text-align:center;">@p.CoachNo</td>
+                                            <td class="ticket-seat" style="text-align:center;">@p.SeatNo</td>
+                                            <td style="text-align:center;">
+                                                @if (p.Status == "Cancelled")
+                                                {
+                                                    <span class="status-pill-mini status-mini-cancel">Cancelled</span>
+                                                }
+                                                else if (p.Status == "Waiting")
+                                                {
+                                                    <span class="status-pill-mini status-mini-wait">WL</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="status-pill-mini status-mini-ok">CNF</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        i++;
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="ticket-fare">
+                            <div>
+                                <small class="ticket-note"><i class="fa-solid fa-circle-info me-1"></i> Carry original ID proof during travel</small>
+                                <div class="ticket-amount">Rs. @Model.TotalFare.ToString("N0")</div>
+                            </div>
+                            <div class="ticket-fare-label">TOTAL FARE</div>
+                        </div>
+
+                        <div class="tear-edge">
+                            <span class="tear-c"></span>
+                            <span class="tear-d"></span>
+                            <span class="tear-c"></span>
+                        </div>
+
+                        <div class="ticket-terms">
+                            <div class="terms-content">
+                                <details class="terms-collapse">
+                                    <summary>
+                                        <i class="fa-solid fa-file-lines" style="color:var(--pr-orange);font-size:12px;"></i>
+                                        Terms & Conditions
+                                    </summary>
+                                    <ul>
+                                        <li>This is a valid ticket only if accompanied by a valid ID proof of the passenger.</li>
+                                        <li>Please arrive at the station at least 30 minutes before departure.</li>
+                                        <li>Cancellation is allowed up to 4 hours before departure subject to rules.</li>
+                                        <li>Ticket is non-transferable.</li>
+                                        <li>In case of e-ticket, show SMS/Printout along with ID.</li>
+                                    </ul>
+                                </details>
+                            </div>
+                            <div class="barcode-area">
+                                <div class="barcode-visual"></div>
+                                <span class="barcode-pnr">@Model.PNR</span>
+                                <span class="barcode-note">Authorized for Travel</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-stamp">
+                            <i class="fa-solid fa-shield-halved" style="color:var(--pr-green);margin-right:6px;font-size:10px;"></i>
+                            Generated by Pakistan Railways Reservation System
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 mt-4 no-print flex-wrap">
+                    <button onclick="window.print()" class="dash-btn-print">
+                        <i class="fa-solid fa-print"></i> Print Ticket
+                    </button>
+                    <button onclick="copyPNR()" class="dash-btn-print" style="border-color:var(--pr-green);color:var(--pr-green);" id="copyBtn">
+                        <i class="fa-regular fa-copy"></i> Copy PNR
+                    </button>
+                </div>
+
+                <div class="row g-3 mt-3 no-print">
+                    <div class="col-sm-4">
+                        <div class="mini-info-card">
+                            <i class="fa-solid fa-id-card" style="color:var(--pr-blue);"></i>
+                            <div>
+                                <strong>ID Required</strong>
+                                <span>Original CNIC / Passport</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="mini-info-card">
+                            <i class="fa-solid fa-clock" style="color:var(--pr-orange);"></i>
+                            <div>
+                                <strong>Arrive Early</strong>
+                                <span>30 min before departure</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="mini-info-card">
+                            <i class="fa-solid fa-phone" style="color:var(--pr-green);"></i>
+                            <div>
+                                <strong>Helpline</strong>
+                                <span>Dial 117 for help</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+
+@section Scripts {
+    <script>
+        (function() {
+            var input = document.getElementById('pnrInput');
+            var counter = document.getElementById('pnrCounter');
+            var form = document.getElementById('pnrForm');
+            var btn = document.getElementById('searchBtn');
+            var txtEl = btn ? btn.querySelector('.search-text') : null;
+            var loadEl = btn ? btn.querySelector('.search-load') : null;
+
+            if (input && counter) {
+                function upd() {
+                    var n = input.value.replace(/\D/g, '').length;
+                    counter.textContent = n + '/10';
+                    counter.className = 'pnr-counter';
+                    if (n === 10) counter.classList.add('done');
+                    else if (n > 0) counter.classList.add('typing');
+                }
+                input.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+                    upd();
+                });
+                input.addEventListener('paste', function(e) {
+                    e.preventDefault();
+                    var t = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '').slice(0, 10);
+                    this.value = t;
+                    upd();
+                });
+                upd();
+            }
+
+            if (form && btn && txtEl && loadEl) {
+                form.addEventListener('submit', function() {
+                    txtEl.classList.add('d-none');
+                    loadEl.classList.remove('d-none');
+                    btn.disabled = true;
+                });
+            }
+        })();
+
+        function copyPNR() {
+            var el = document.querySelector('.pnr-badge');
+            if (!el) return;
+            var text = el.textContent.replace('PNR: ', '').trim();
+            navigator.clipboard.writeText(text).then(function() {
+                var btn = document.getElementById('copyBtn');
+                if (btn) {
+                    var orig = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                    btn.style.borderColor = 'var(--pr-green)';
+                    btn.style.color = 'var(--pr-green)';
+                    setTimeout(function() { btn.innerHTML = orig; }, 1800);
+                }
+            });
+        }
+    </script>
+}
+</div>

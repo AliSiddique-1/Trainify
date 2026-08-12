@@ -1,0 +1,374 @@
+﻿@model RailwaysProject.Models.Train
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Train";
+}
+<style>
+    .dash-input-wrap {
+        position: relative;
+    }
+
+        .dash-input-wrap > i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pr-light);
+            font-size: 13px;
+            z-index: 2;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .dash-input-wrap:focus-within > i {
+            color: var(--pr-blue);
+        }
+
+    .dash-input {
+        background: var(--pr-iceblue) !important;
+        border: 1.5px solid var(--pr-border) !important;
+        color: var(--pr-text) !important;
+        padding-left: 42px !important;
+        height: 44px;
+        border-radius: var(--radius) !important;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+
+        .dash-input::placeholder {
+            color: var(--pr-light) !important;
+        }
+
+        .dash-input:focus {
+            border-color: var(--pr-blue) !important;
+            box-shadow: 0 0 0 3px rgba(21,101,192,0.08) !important;
+            background: #fff !important;
+        }
+
+    .dash-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--pr-muted);
+        margin-bottom: 6px;
+    }
+
+    .route-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        position: relative;
+        padding-left: 20px;
+    }
+
+        .route-timeline::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 12px;
+            bottom: 12px;
+            width: 2px;
+            background: var(--pr-border);
+            z-index: 0;
+        }
+
+    .route-point {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 22px;
+    }
+
+        .route-point:last-child {
+            margin-bottom: 0;
+        }
+
+    .dot {
+        position: absolute;
+        left: -19px;
+        top: 3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid var(--pr-border);
+        background: var(--pr-card);
+    }
+
+    .point-start .dot {
+        border-color: var(--pr-green);
+        background: var(--pr-green);
+    }
+
+    .point-mid .dot {
+        border-color: var(--pr-orange);
+        background: var(--pr-card);
+    }
+
+    .point-end .dot {
+        border-color: var(--pr-red);
+        background: var(--pr-red);
+    }
+
+    .station-name {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--pr-navy);
+    }
+
+    .station-sub {
+        font-size: 11px;
+        color: var(--pr-muted);
+        margin-top: 1px;
+    }
+
+    .progress-group {
+        margin-bottom: 14px;
+    }
+
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--pr-muted);
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .progress-track {
+        background: var(--pr-iceblue);
+        height: 6px;
+        border-radius: 3px;
+        overflow: hidden;
+        border: 1px solid var(--pr-border);
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 1s ease;
+    }
+
+    .log-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--pr-border);
+    }
+
+    .log-icon {
+        color: var(--pr-orange);
+        font-size: 14px;
+        width: 16px;
+        text-align: center;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="mb-4">
+        <h4 class="mb-1" style="font-family:'Playfair Display',serif;">
+            Edit Train <span style="color:var(--pr-orange);">@Model.TrainNo</span>
+        </h4>
+        <p class="mb-0" style="font-size:12px;color:var(--pr-muted);">
+            <i class="fa-solid fa-pen-to-square me-1"></i> Modifying configuration for <strong style="color:var(--pr-navy);">@Model.TrainName</strong>
+        </p>
+    </div>
+
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" style="border-radius:var(--radius);font-size:13px;padding:10px 16px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>@TempData["Err"]</span>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card" style="border-top:3px solid var(--pr-orange);overflow:hidden;">
+                <div class="p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);background:var(--pr-iceblue);">
+                    <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:15px;">
+                        <i class="fa-solid fa-sliders me-2" style="color:var(--pr-orange);"></i>Configuration
+                    </h6>
+                </div>
+
+                <form asp-action="Edit" method="post" class="p-3 p-md-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="TrainId" />
+                    <div class="row g-3 mb-1">
+                        <div class="col-md-4">
+                            <label class="dash-label">Train Number <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-hashtag"></i>
+                                <input asp-for="TrainNo" type="number" class="form-control dash-input" required>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="dash-label">Train Name <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-train"></i>
+                                <input asp-for="TrainName" class="form-control dash-input" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-1">
+                        <div class="col-md-4">
+                            <label class="dash-label">From Station <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <input asp-for="RouteFrom" class="form-control dash-input" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dash-label">To Station <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-location-crosshairs"></i>
+                                <input asp-for="RouteTo" class="form-control dash-input" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dash-label">Via (Optional)</label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-signs-post"></i>
+                                <input asp-for="BetweenStation" class="form-control dash-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-1">
+                        <div class="col-md-6">
+                            <label class="dash-label">Departure Time <span style="color:var(--pr-red);">*</span></label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-clock"></i>
+                                <input asp-for="DepartureTime" type="time" class="form-control dash-input" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="dash-label">Total Coaches</label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-cubes"></i>
+                                <input asp-for="NoOfCompartments" type="number" class="form-control dash-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 my-4" style="border-top:1px dashed var(--pr-border);padding-top:10px;">
+                        <i class="fa-solid fa-rupee-sign" style="font-size:11px;color:var(--pr-orange);"></i>
+                        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--pr-muted);" class="mt-2">Class-wise Fares</span>
+                    </div>
+
+                    <div class="row g-3 mb-1">
+                        <div class="col-6 col-md-4">
+                            <label class="dash-label">1AC</label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-star"></i>
+                                <input asp-for="AC1" type="number" class="form-control dash-input">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="dash-label">2AC</label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-star-half-stroke"></i>
+                                <input asp-for="AC2" type="number" class="form-control dash-input">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="dash-label">3AC</label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-grip"></i>
+                                <input asp-for="AC3" type="number" class="form-control dash-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-1">
+                        <div class="col-6 col-md-4">
+                            <label class="dash-label">Sleeper</label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-bed"></i>
+                                <input asp-for="Sleeper" type="number" class="form-control dash-input">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="dash-label">General</label>
+                            <div class="dash-input-wrap">
+                                <i class="fa-solid fa-users"></i>
+                                <input asp-for="General" type="number" class="form-control dash-input">
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4 d-flex align-items-end">
+                            <div class="d-flex gap-2 w-100">
+                                <a asp-action="Index" class="btn btn-outline-secondary flex-fill" style="height:44px;font-size:13px;border-radius:var(--radius);font-weight:600;">Cancel</a>
+                                <button type="submit" class="btn btn-primary flex-fill" style="height:44px;font-size:13px;border-radius:var(--radius);font-weight:600;">
+                                    <i class="fa-solid fa-check me-1"></i> Update
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card mb-4" style="border-left:3px solid var(--pr-orange);overflow:hidden;">
+                <div class="p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);">
+                    <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:14px;">
+                        <i class="fa-solid fa-chart-simple me-2" style="color:var(--pr-orange);"></i>Current Occupancy (Live)
+                    </h6>
+                </div>
+                <div class="p-3 p-md-4">
+                    <div class="progress-group">
+                        <div class="progress-label"><span>1AC</span> <span>85%</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="width: 85%; background: var(--pr-red);"></div></div>
+                    </div>
+                    <div class="progress-group">
+                        <div class="progress-label"><span>2AC</span> <span>92%</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="width: 92%; background: var(--pr-orange);"></div></div>
+                    </div>
+                    <div class="progress-group">
+                        <div class="progress-label"><span>3AC</span> <span>Waitlist (WL 40)</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="width: 100%; background: #e67e22;"></div></div>
+                    </div>
+                    <div class="progress-group" style="margin-bottom:0;">
+                        <div class="progress-label"><span>Sleeper</span> <span>Available</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="width: 45%; background: var(--pr-green);"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="border-left:3px solid var(--pr-muted);overflow:hidden;">
+                <div class="p-3 p-md-4" style="border-bottom:1px solid var(--pr-border);">
+                    <h6 class="mb-0 fw-bold" style="font-family:'Playfair Display',serif;font-size:14px;">
+                        <i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--pr-muted);"></i>Recent System Logs
+                    </h6>
+                </div>
+                <div class="p-3 p-md-4">
+                    <div class="log-item">
+                        <i class="fa-solid fa-receipt log-icon"></i>
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:var(--pr-navy);">Booking #9921 Confirmed</div>
+                            <div style="font-size:10px;color:var(--pr-light);">2 mins ago</div>
+                        </div>
+                    </div>
+                    <div class="log-item">
+                        <i class="fa-solid fa-arrows-rotate log-icon"></i>
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:var(--pr-navy);">Chart Prepared</div>
+                            <div style="font-size:10px;color:var(--pr-light);">15 mins ago</div>
+                        </div>
+                    </div>
+                    <div class="log-item" style="border-bottom:none !important;padding-bottom:0 !important;margin-bottom:0 !important;">
+                        <i class="fa-solid fa-user-check log-icon"></i>
+                        <div>
+                            <div style="font-size:12px;font-weight:600;color:var(--pr-navy);">Admin Login</div>
+                            <div style="font-size:10px;color:var(--pr-light);">1 hour ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+

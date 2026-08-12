@@ -1,0 +1,85 @@
+@using Newtonsoft.Json
+@model List<Train>
+@{
+    var trains = Model ?? new List<Train>();
+}
+
+<script>
+    const trainsData = @Html.Raw(JsonConvert.SerializeObject(trains.Select(t => new {
+        id = t.TrainId,
+        name = t.TrainName,
+        from = t.RouteFrom ?? "Unknown",
+        to = t.RouteTo ?? "Unknown",
+        time = t.DepartureTime.ToString(),
+        price = new Random().Next(2000, 5000),
+        type = t.NoOfCompartments > 5 ? "Premium" : "Standard"
+    }).ToList()));
+
+    let isUserLoggedIn = false;
+
+    function formatTime(timeString) {
+        if (!timeString) return "TBD";
+        try {
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        } catch {
+            return timeString;
+        }
+    }
+
+    function renderTrains() {
+        const container = document.getElementById('trains-container');
+        if (!container) return;
+        
+        container.innerHTML = '';
+
+        if (trainsData.length === 0) {
+            container.innerHTML = '<div class="col-span-full text-center text-gray-500 py-10">No trains available.</div>';
+            return;
+        }
+
+        trainsData.forEach((train, index) => {
+            const card = document.createElement('div');
+            card.className = 'group p-6 glass rounded-3xl border border-dark-border hover:border-luxury-red/30 transition-all duration-500 card-hover reveal active flex flex-col justify-between';
+            card.style.transitionDelay = `${index * 0.05}s`;
+
+            let badgeColor = train.type === 'Premium' ? 'bg-luxury-red' : 'bg-white/10';
+
+            card.innerHTML = `
+                <div>
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="px-3 py-1 ${badgeColor} rounded-full text-xs font-bold">${train.type}</span>
+                        <span class="text-xs text-gray-500"><i class="fa-regular fa-clock mr-1"></i>${formatTime(train.time)}</span>
+                    </div>
+                    <h3 class="text-2xl font-serif font-bold text-white mb-1">${train.name}</h3>
+                    <p class="text-gray-500 text-sm flex items-center gap-2 mb-4">
+                        <span>${train.from}</span> <i class="fa-solid fa-arrow-right text-luxury-gold text-xs"></i> <span>${train.to}</span>
+                    </p>
+                </div>
+                <div class="flex justify-between items-center mt-4 pt-4 border-t border-dark-border">
+                    <div>
+                        <span class="text-white font-bold text-xl">PKR ${train.price}</span>
+                        <span class="block text-xs text-gray-600">Per Seat</span>
+                    </div>
+                    <button onclick="bookTrain(${train.id})" class="px-6 py-2 bg-luxury-red/20 hover:bg-luxury-red text-luxury-red hover:text-white rounded-lg text-sm font-semibold transition-all">
+                        Book Now
+                    </button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function bookTrain(trainId) {
+        if (isUserLoggedIn) {
+            window.location.href = `/Passenger/Book?trainId=${trainId}&date=${document.getElementById('train-date-picker')?.value || new Date().toISOString().split('T')[0]}`;
+        } else {
+            openAuthModal();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderTrains);
+</script>
